@@ -1,24 +1,23 @@
-import { execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const backendDir = path.join(rootDir, 'backend');
 const seedDbPath = path.join(backendDir, 'prisma', 'vercel-seed.db');
-const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
-function run(cmd, args, cwd, env = process.env) {
-  execFileSync(cmd, args, {
+function run(command, cwd, env = process.env) {
+  execSync(command, {
     cwd,
     env,
     stdio: 'inherit',
-    shell: process.platform === 'win32',
   });
 }
 
-run(npmCmd, ['run', 'db:generate', '--prefix', 'backend'], rootDir);
+run('npm run db:generate --prefix backend', rootDir);
 
 const dbUrl = (process.env.DATABASE_URL ?? '').trim();
 const isVercel = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
@@ -41,8 +40,8 @@ if (isVercel && !isPostgres) {
         : crypto.randomBytes(18).toString('base64url'),
   };
 
-  run(npxCmd, ['prisma', 'db', 'push', '--schema=prisma/schema.prisma', '--skip-generate', '--accept-data-loss'], backendDir, buildEnv);
-  run(npxCmd, ['tsx', 'src/seed.ts'], backendDir, buildEnv);
+  run('npx prisma db push --schema=prisma/schema.prisma --skip-generate --accept-data-loss', backendDir, buildEnv);
+  run('npx tsx src/seed.ts', backendDir, buildEnv);
 }
 
-run(npmCmd, ['run', 'build', '--prefix', 'frontend'], rootDir);
+run('npm run build --prefix frontend', rootDir);

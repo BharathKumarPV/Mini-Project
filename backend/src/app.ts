@@ -123,8 +123,8 @@ export function createApp(env?: NodeJS.ProcessEnv) {
   app.use('/api/admin', adminRouter);
   app.use('/api/dashboard', dashboardRouter);
 
-  if (activeEnv.SERVE_FRONTEND === 'true') {
-    const distDir = path.resolve(__dirname, '../../frontend/dist');
+  if (activeEnv.SERVE_FRONTEND === 'true' && !activeEnv.VERCEL && !activeEnv.AWS_LAMBDA_FUNCTION_NAME) {
+    const distDir = path.resolve(__dirname, '..', '..', ['frontend', 'dist'].join(path.sep));
     const indexHtml = path.join(distDir, 'index.html');
     if (fs.existsSync(indexHtml)) {
       app.use(express.static(distDir));

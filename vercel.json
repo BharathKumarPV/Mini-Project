@@ -3,15 +3,16 @@
   "framework": null,
   "buildCommand": "npm run vercel-build",
   "outputDirectory": "frontend/dist",
-  "installCommand": "npm install --prefix backend && npm install --prefix frontend",
+  "installCommand": "npm install --prefix backend --include=dev && npm install --prefix frontend --include=dev",
   "functions": {
-    "api/[...path].ts": {
+    "api/index.ts": {
       "maxDuration": 30,
       "includeFiles": "backend/prisma/**"
     }
   },
   "rewrites": [
-    { "source": "/health", "destination": "/api/health" },
+    { "source": "/health", "destination": "/api" },
+    { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
   ]
 }
