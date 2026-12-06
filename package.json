@@ -9,7 +9,7 @@
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "setup": "npm run install:all && npm run db:setup",
     "db:setup": "npm run db:generate --prefix backend && npm run db:push --prefix backend && npm run db:seed --prefix backend",
-    "vercel-build": "npm run db:generate --prefix backend && npm run build --prefix frontend",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "test": "npm test --prefix backend",
     "e2e": "npm run e2e --prefix backend",
     "lint": "npm run lint --prefix backend && npm run lint --prefix frontend",

@@ -12,9 +12,12 @@ dist/
 build/
 coverage/
 .vite/
+.vercel/
+*.tsbuildinfo
 
 # Local database and logs
 database/*.db
+backend/prisma/*.db*
 *.log
 
 # OS/editor files
