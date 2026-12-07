@@ -20,6 +20,8 @@ import MandiMapPage from './pages/MandiMapPage';
 import FarmerDashboardPage from './pages/FarmerDashboardPage';
 import BuyerDashboardPage from './pages/BuyerDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import TermsOfServicePage from './pages/TermsOfServicePage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function Layout({ children }: { children: React.ReactNode }) {
@@ -51,6 +53,8 @@ export default function App() {
             <Route path="/price-trends" element={<PriceTrendsPage />} />
             <Route path="/mandi-compare" element={<MandiComparePage />} />
             <Route path="/mandi-map" element={<MandiMapPage />} />
+            <Route path="/privacy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsOfServicePage />} />
             <Route
               path="/farmer-dashboard"
               element={

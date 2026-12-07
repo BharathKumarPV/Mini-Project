@@ -15,7 +15,10 @@ import CommodityDetailPage from '../pages/CommodityDetailPage';
 import FarmerPublicPage from '../pages/FarmerPublicPage';
 import HomePage from '../pages/HomePage';
 import MandiDetailPage from '../pages/MandiDetailPage';
+import PrivacyPolicyPage from '../pages/PrivacyPolicyPage';
 import ProductDetailPage from '../pages/ProductDetailPage';
+import TermsOfServicePage from '../pages/TermsOfServicePage';
+import Footer from '../components/Layout/Footer';
 import {
   axiosError,
   makeCommodity,
@@ -445,6 +448,24 @@ describe('Market pages, LocationForm, and Alerts', () => {
       await waitFor(() => {
         expect(screen.getByText(/No alerts yet\./i)).toBeInTheDocument();
       });
+    });
+
+    it('renders Privacy Policy, Terms of Service, and Footer legal links cleanly', () => {
+      const { unmount } = renderWithRouter(<PrivacyPolicyPage />, { route: '/privacy' });
+      expect(screen.getByRole('heading', { name: 'KisanConnect Privacy Policy' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /How Google Sign-In works/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Read Terms of Service' })).toHaveAttribute('href', '/terms');
+      unmount();
+
+      const termsRender = renderWithRouter(<TermsOfServicePage />, { route: '/terms' });
+      expect(screen.getByRole('heading', { name: 'KisanConnect Terms of Service' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Test-mode checkout and refunds/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Read Privacy Policy' })).toHaveAttribute('href', '/privacy');
+      termsRender.unmount();
+
+      renderWithRouter(<Footer />);
+      expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+      expect(screen.getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/terms');
     });
   });
 });
