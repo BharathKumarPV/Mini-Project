@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Sprout } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
@@ -19,7 +19,7 @@ interface OnboardingState {
 }
 
 export default function LoginPage() {
-  const { login, loginWithGoogle, completeGoogleSignIn } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading, login, loginWithGoogle, completeGoogleSignIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
@@ -37,6 +37,20 @@ export default function LoginPage() {
   const [stateName, setStateName] = useState('');
   const [village, setVillage] = useState('');
   const [companyName, setCompanyName] = useState('');
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && user && !onboarding) {
+      const destination =
+        from !== '/' && from !== '/login'
+          ? from
+          : user.role === 'FARMER'
+            ? '/farmer-dashboard'
+            : user.role === 'ADMIN'
+              ? '/admin'
+              : '/buyer-dashboard';
+      navigate(destination, { replace: true });
+    }
+  }, [authLoading, isAuthenticated, user, onboarding, from, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

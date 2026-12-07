@@ -12,14 +12,54 @@ export interface AuthRequest extends Request {
   };
 }
 
+function isEphemeralVercelDb(): boolean {
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const dbUrl = (process.env.DATABASE_URL ?? '').trim();
+  return isServerless && !dbUrl.startsWith('postgres://') && !dbUrl.startsWith('postgresql://');
+}
+
 async function resolveUser(token: string): Promise<AuthRequest['user'] | null> {
-  const decoded = jwt.verify(token, getJwtSecret()) as { id: string };
+  const decoded = jwt.verify(token, getJwtSecret()) as {
+    id?: string;
+    email?: string;
+    role?: string;
+    name?: string;
+    purpose?: string;
+  };
+  if (!decoded.id || decoded.purpose === 'google_onboarding') return null;
+
   const user = await prisma.user.findUnique({
     where: { id: decoded.id },
     select: { id: true, email: true, role: true, name: true, isActive: true },
   });
-  if (!user || !user.isActive) return null;
-  return { id: user.id, email: user.email, role: user.role, name: user.name };
+  if (user) {
+    if (!user.isActive) return null;
+    return { id: user.id, email: user.email, role: user.role, name: user.name };
+  }
+
+  // On Vercel without DATABASE_URL, each serverless container has its own ephemeral /tmp SQLite copy.
+  // A cryptographically verified JWT signed with JWT_SECRET remains valid across containers.
+  if (isEphemeralVercelDb() && decoded.email && decoded.role && decoded.name) {
+    try {
+      await prisma.user.upsert({
+        where: { id: decoded.id },
+        update: {},
+        create: {
+          id: decoded.id,
+          email: decoded.email,
+          name: decoded.name,
+          role: decoded.role,
+          passwordHash: 'serverless-jwt-synced',
+          isActive: true,
+        },
+      });
+    } catch {
+      // Non-fatal if email collides or table is read-only; JWT claims are already verified.
+    }
+    return { id: decoded.id, email: decoded.email, role: decoded.role, name: decoded.name };
+  }
+
+  return null;
 }
 
 export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
