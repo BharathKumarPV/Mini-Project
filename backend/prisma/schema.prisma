@@ -1,0 +1,412 @@
+// KisanConnect Prisma Schema — SQLite
+// SQLite does not support native enums; role/status fields use String with app-level validation.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"] // rhel target is for Vercel/AWS Lambda (see DEPLOY.md)
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Role values: FARMER | BUYER | ADMIN
+// OrderStatus values: PENDING | ACCEPTED | PROCESSING | READY | COMPLETED | CANCELLED
+// AlertCondition values: ABOVE | BELOW
+// SyncStatus values: RUNNING | SUCCESS | FAILED | PARTIAL
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  mobile       String?
+  passwordHash String?
+  googleSub    String?  @unique
+  authProvider String   @default("LOCAL") // LOCAL | GOOGLE | BOTH
+  role         String   @default("FARMER")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  farmerProfile   FarmerProfile?
+  buyerProfile    BuyerProfile?
+  products        Product[]
+  ordersAsBuyer   Order[]        @relation("BuyerOrders")
+  ordersAsFarmer  Order[]        @relation("FarmerOrders")
+  reviewsGiven    Review[]       @relation("ReviewsGiven")
+  reviewsReceived Review[]       @relation("ReviewsReceived")
+  priceAlerts     PriceAlert[]
+  notifications   Notification[]
+  favorites       Favorite[]
+  batches         Batch[]        @relation("FarmerBatches")
+  payments        Payment[]      @relation("BuyerPayments")
+}
+
+model FarmerProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  village          String?
+  district         String
+  state            String
+  pincode          String?
+  latitude         Float?
+  longitude        Float?
+  farmSize         Float?
+  farmSizeUnit     String?  @default("acres")
+  preferredMarkets String?
+  bio              String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  crops FarmerCrop[]
+}
+
+model BuyerProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName String?
+  district    String
+  state       String
+  buyerType   String   @default("TRADER")
+  gstin       String?
+  latitude    Float?
+  longitude   Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Market {
+  id         String   @id @default(cuid())
+  name       String
+  state      String
+  district   String
+  address    String?
+  apmc       String?
+  eNamStatus Boolean  @default(false)
+  latitude   Float?
+  longitude  Float?
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  prices MarketPrice[]
+
+  @@unique([name, district, state])
+  @@index([state])
+  @@index([district])
+}
+
+model Commodity {
+  id             String   @id @default(cuid())
+  name           String
+  normalizedName String   @unique
+  category       String
+  unit           String   @default("Quintal")
+  imageUrl       String?
+  description    String?
+  createdAt      DateTime @default(now())
+
+  varieties   CommodityVariety[]
+  prices      MarketPrice[]
+  farmerCrops FarmerCrop[]
+  products    Product[]
+  alerts      PriceAlert[]
+  batches     Batch[]
+  referencePrices ReferencePrice[]
+}
+
+model CommodityVariety {
+  id             String    @id @default(cuid())
+  commodityId    String
+  commodity      Commodity @relation(fields: [commodityId], references: [id], onDelete: Cascade)
+  name           String
+  normalizedName String
+
+  prices MarketPrice[]
+
+  @@unique([commodityId, normalizedName])
+}
+
+model MarketPrice {
+  id          String    @id @default(cuid())
+  marketId    String
+  market      Market    @relation(fields: [marketId], references: [id])
+  commodityId String
+  commodity   Commodity @relation(fields: [commodityId], references: [id])
+  varietyId   String?
+  variety     CommodityVariety? @relation(fields: [varietyId], references: [id])
+  minPrice    Float
+  maxPrice    Float
+  modalPrice  Float
+  arrivals    Float?
+  unit        String    @default("Quintal")
+  priceDate   DateTime
+  source      String    @default("data.gov.in")
+  sourceUrl   String?
+  retrievedAt DateTime  @default(now())
+  rawData     String?
+
+  @@index([marketId, priceDate])
+  @@index([commodityId, priceDate])
+  @@index([priceDate])
+}
+
+model DataSource {
+  id              String    @id @default(cuid())
+  name            String    @unique
+  url             String
+  apiKey          String?
+  isActive        Boolean   @default(true)
+  lastSyncAt      DateTime?
+  recordsImported Int       @default(0)
+  errorCount      Int       @default(0)
+  status          String    @default("IDLE")
+
+  syncLogs DataSyncLog[]
+}
+
+model DataSyncLog {
+  id              String    @id @default(cuid())
+  dataSourceId    String
+  dataSource      DataSource @relation(fields: [dataSourceId], references: [id])
+  startedAt       DateTime  @default(now())
+  completedAt     DateTime?
+  status          String    @default("RUNNING")
+  recordsImported Int       @default(0)
+  errors          String?
+  duration        Int?
+}
+
+model FarmerCrop {
+  id              String        @id @default(cuid())
+  farmerProfileId String
+  farmerProfile   FarmerProfile @relation(fields: [farmerProfileId], references: [id], onDelete: Cascade)
+  commodityId     String
+  commodity       Commodity     @relation(fields: [commodityId], references: [id])
+  variety         String?
+  quantity        Float
+  unit            String        @default("Quintal")
+  harvestDate     DateTime?
+  isAvailable     Boolean       @default(true)
+  minPrice        Float?
+  location        String?
+  createdAt       DateTime      @default(now())
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  farmerId    String
+  farmer      User      @relation(fields: [farmerId], references: [id])
+  commodityId String
+  commodity   Commodity @relation(fields: [commodityId], references: [id])
+  title       String
+  description String?
+  quantity    Float
+  unit        String    @default("Quintal")
+  price       Float
+  // Money as integer paise (price per listing `unit`). `price` (Float, rupees) is kept in sync for backward compatibility.
+  pricePaise  Int?
+  // Authoritative stock in kg for weight units (KG/Quintal/Tonne); null for count units (Box/Dozen/Piece) where `quantity` is authoritative.
+  quantityKg  Float?
+  images      String?
+  location    String
+  isDemo      Boolean   @default(false)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  orderItems OrderItem[]
+  favorites  Favorite[]
+
+  @@index([commodityId, isActive])
+  @@index([farmerId])
+}
+
+model Order {
+  id          String   @id @default(cuid())
+  buyerId     String
+  buyer       User     @relation("BuyerOrders", fields: [buyerId], references: [id])
+  farmerId    String
+  farmer      User     @relation("FarmerOrders", fields: [farmerId], references: [id])
+  status      String   @default("PENDING")
+  // Legacy rupee total (Float). For landed-price orders this equals totalPaise / 100.
+  totalAmount Float
+  notes       String?
+
+  // --- Landed price / batching (money in integer paise) ---
+  totalPaise                 Int?     // all-in landed total the buyer would pay
+  farmTotalPaise             Int?     // the farmer's share (farm price only)
+  quantityKg                 Float?
+  fulfilment                 String   @default("SINGLE") // SINGLE | BATCH
+  lastMile                   String?  // DOORSTEP | COMMUNITY_DROP
+  decision                   String?  // PROCEED | OFFER_ALTERNATIVES | DO_NOT_AUTO_CONFIRM | NO_REFERENCE
+  acknowledgedAboveReference Boolean  @default(false)
+  landedBreakdown            String?  // JSON of the server-computed breakdown + assumptions snapshot
+  referencePricePerKgPaise   Int?
+  referenceSource            String?  // reference-price | buyer-entered
+  pctVsReference             Float?
+  transportSharePaise        Int?
+  batchId                    String?
+  batch                      Batch?   @relation(fields: [batchId], references: [id])
+  isDemo                     Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items    OrderItem[]
+  reviews  Review[]
+  payments Payment[]
+
+  @@index([farmerId, status])
+  @@index([buyerId])
+  @@index([batchId])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Float   // as ordered, in `unit`
+  unit      String  // canonical unit the buyer ordered in
+  price     Float   // legacy rupee price per listing unit (taken from the product, never the client)
+  quantityKg     Float?
+  pricePaise     Int?   // paise per listing unit at order time
+  lineTotalPaise Int?
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id])
+  reviewerId String
+  reviewer   User     @relation("ReviewsGiven", fields: [reviewerId], references: [id])
+  revieweeId String
+  reviewee   User     @relation("ReviewsReceived", fields: [revieweeId], references: [id])
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  @@unique([orderId, reviewerId])
+  @@index([revieweeId])
+}
+
+model PriceAlert {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  commodityId   String
+  commodity     Commodity @relation(fields: [commodityId], references: [id])
+  marketId      String?
+  targetPrice   Float
+  condition     String    @default("ABOVE")
+  isActive      Boolean   @default(true)
+  lastTriggered DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  isDemo    Boolean  @default(false)
+  data      String?
+  createdAt DateTime @default(now())
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+// Pooled shipment: nearby small orders for one commodity from one farmer to one cluster (district).
+// BatchStatus values: OPEN | LOCKED | DISPATCHED | DELIVERED | CANCELLED
+model Batch {
+  id                  String    @id @default(cuid())
+  commodityId         String
+  commodity           Commodity @relation(fields: [commodityId], references: [id])
+  farmerId            String
+  farmer              User      @relation("FarmerBatches", fields: [farmerId], references: [id])
+  clusterKey          String    // "state|district" (normalised)
+  clusterLabel        String    // human label, e.g. "Pune, Maharashtra"
+  status              String    @default("OPEN")
+  // 'OPEN' while open, NULL afterwards. The unique index below therefore allows only ONE open batch per
+  // (commodity, farmer, cluster) while permitting any number of closed ones (NULLs are distinct in unique indexes).
+  openSlot            String?   @default("OPEN")
+  minKg               Float
+  totalKg             Float     @default(0)
+  cutoffAt            DateTime
+  distanceKm          Float?
+  transportTotalPaise Int?      // final haul cost, set when locked
+  trucks              Int?
+  lockedAt            DateTime?
+  dispatchWindowStart DateTime?
+  dispatchWindowEnd   DateTime?
+  isDemo              Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  orders Order[]
+
+  @@unique([commodityId, farmerId, clusterKey, openSlot])
+  @@index([status, cutoffAt])
+}
+
+// Local shop reference price used by the landed-price decision. Seeded values are demo ASSUMPTIONS.
+model ReferencePrice {
+  id                String    @id @default(cuid())
+  commodityId       String
+  commodity         Commodity @relation(fields: [commodityId], references: [id])
+  state             String?   // null = national fallback
+  district          String?
+  pricePerKgPaise   Int
+  source            String    @default("demo-assumption")
+  isDemo            Boolean   @default(true)
+  observedAt        DateTime  @default(now())
+
+  @@index([commodityId, state, district])
+}
+
+// ACID payment ledger for orders. `activeLockOrderId` equals `orderId` while CREATED/AUTHORIZED/CAPTURED
+// and is cleared to NULL on FAILED/REFUNDED so at most one active or settled payment exists per order.
+model Payment {
+  id                String    @id @default(cuid())
+  orderId           String
+  order             Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  buyerId           String
+  buyer             User      @relation("BuyerPayments", fields: [buyerId], references: [id])
+  provider          String    @default("TEST_GATEWAY") // TEST_GATEWAY | RAZORPAY
+  gatewayOrderId    String    @unique
+  gatewayPaymentId  String?   @unique
+  idempotencyKey    String?   @unique
+  activeLockOrderId String?   @unique
+  amountPaise       Int
+  currency          String    @default("INR")
+  method            String?   // UPI | CARD | NETBANKING
+  status            String    @default("CREATED") // CREATED | AUTHORIZED | CAPTURED | FAILED | REFUNDED
+  signature         String?
+  failureReason     String?
+  refundId          String?
+  refundedPaise     Int?
+  refundedAt        DateTime?
+  paidAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([orderId, status])
+  @@index([buyerId, createdAt])
+}

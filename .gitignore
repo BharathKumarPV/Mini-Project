@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+coverage/
+.vite/
+.vercel/
+*.tsbuildinfo
+
+# Local database and logs
+database/*.db
+backend/prisma/*.db*
+*.log
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/

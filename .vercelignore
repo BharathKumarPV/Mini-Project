@@ -1,0 +1,15 @@
+﻿node_modules
+**/node_modules
+frontend/dist
+backend/dist
+database/*.db
+backend/database/*.db
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+kisanconnect
+.git
+*.log
+*.tsbuildinfo
