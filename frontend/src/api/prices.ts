@@ -18,8 +18,10 @@ export const pricesApi = {
   latest: (params?: Record<string, string | number>) =>
     apiClient.get<ApiResponse<MarketPrice[]>>('/prices/latest', { params }),
 
-  history: (params: { commodity: string; market?: string; from?: string; to?: string; variety?: string }) =>
-    apiClient.get<{ data: MarketPrice[] }>('/prices/history', { params }),
+  history: (
+    params: { commodity: string; market?: string; from?: string; to?: string; variety?: string },
+    signal?: AbortSignal
+  ) => apiClient.get<{ data: MarketPrice[] }>('/prices/history', { params, signal }),
 
   compare: (commodity: string, markets?: string) =>
     apiClient.get<{

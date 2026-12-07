@@ -110,6 +110,28 @@
   .table-tr {
     @apply hover:bg-gray-50 transition-colors;
   }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, #eae7e7 25%, #f6f3f2 50%, #eae7e7 75%);
+    background-size: 200% 100%;
+    animation: kisanShimmer 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+@keyframes kisanShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: #eae7e7;
+  }
 }
 
 /* Leaflet overrides */

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import { pricesApi } from '../api/prices';
 import { commoditiesApi } from '../api/commodities';
 import { apiError } from '../api/client';
@@ -20,30 +21,59 @@ export default function PriceTrendsPage() {
   const [commodities, setCommodities] = useState<Commodity[]>([]);
   const [commodity, setCommodity] = useState(searchParams.get('commodity') || '');
   const [market, setMarket] = useState('');
+  const [debouncedMarket, setDebouncedMarket] = useState('');
   const [days, setDays] = useState(90);
   const [prices, setPrices] = useState<MarketPrice[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   useEffect(() => {
     commoditiesApi.list({ limit: 200 }).then(({ data }) => setCommodities(data.data)).catch(console.error);
   }, []);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedMarket(market.trim());
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [market]);
+
   const loadHistory = useCallback(() => {
+    setReloadNonce((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
     if (!commodity) return;
+    const controller = new AbortController();
+    let active = true;
+
     setIsLoading(true);
     setError(null);
     const to = new Date().toISOString().split('T')[0];
     const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-    pricesApi.history({ commodity, market: market || undefined, from, to })
-      .then(({ data }) => setPrices(data.data))
-      .catch((err) => setError(apiError(err, 'Failed to load price history.').message))
-      .finally(() => setIsLoading(false));
-  }, [commodity, market, days]);
 
-  useEffect(() => {
-    loadHistory();
-  }, [loadHistory]);
+    pricesApi
+      .history({ commodity, market: debouncedMarket || undefined, from, to }, controller.signal)
+      .then(({ data }) => {
+        if (!active) return;
+        setPrices(data.data);
+      })
+      .catch((err) => {
+        if (!active || axios.isCancel(err) || (err as { code?: string })?.code === 'ERR_CANCELED') {
+          return;
+        }
+        setError(apiError(err, 'Failed to load price history.').message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [commodity, debouncedMarket, days, reloadNonce]);
 
   const avgModal = prices.length > 0
     ? prices.reduce((s, p) => s + p.modalPrice, 0) / prices.length
@@ -101,7 +131,7 @@ export default function PriceTrendsPage() {
       ) : error ? (
         <ErrorState message={error} onRetry={loadHistory} />
       ) : isLoading ? (
-        <LoadingSkeleton type="text" rows={6} />
+        <LoadingSkeleton type="chart" />
       ) : (
         <>
           {/* Summary stats */}

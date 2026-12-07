@@ -49,7 +49,7 @@ export default function ProductDetailPage() {
     loadProduct();
   }, [loadProduct]);
 
-  if (isLoading) return <div className="page-container"><LoadingSkeleton type="text" rows={8} /></div>;
+  if (isLoading) return <div className="page-container"><LoadingSkeleton type="detail" /></div>;
   if (error) return (
     <div className="page-container max-w-4xl">
       <Link to="/marketplace" className="btn-ghost text-sm mb-6 inline-flex">

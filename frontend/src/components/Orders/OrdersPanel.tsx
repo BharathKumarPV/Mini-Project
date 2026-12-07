@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { rupeesFromPaise, shortDate } from '../../lib/format';
 import DemoBadge from '../UI/DemoBadge';
 import ErrorState from '../UI/ErrorState';
+import LoadingSkeleton from '../UI/LoadingSkeleton';
 import LandedBreakdownView from './LandedBreakdownView';
 import ReviewForm from './ReviewForm';
 import PaymentCheckoutModal from '../Payments/PaymentCheckoutModal';
@@ -69,7 +70,7 @@ export default function OrdersPanel({ title = 'Orders', onChanged }: { title?: s
   return (
     <div className="card p-5">
       <h2 className="font-semibold mb-4">{title}</h2>
-      {loading ? <p className="text-sm text-gray-500">Loading…</p> : loadError ? (
+      {loading ? <LoadingSkeleton type="list" rows={3} /> : loadError ? (
         <ErrorState message={loadError} onRetry={load} />
       ) : orders.length === 0 ? (
         <p className="text-sm text-gray-500">No orders yet.</p>
@@ -151,7 +152,7 @@ export default function OrdersPanel({ title = 'Orders', onChanged }: { title?: s
 
                 {open === o.id && (
                   <div className="mt-3 rounded-lg bg-gray-50 border border-gray-200 p-3 space-y-3">
-                    {!detail ? <p className="text-xs text-gray-500">Loading…</p> : (
+                    {!detail ? <LoadingSkeleton type="text" rows={3} /> : (
                       <>
                         {(
                           detail.contactVisible ? (

@@ -74,7 +74,7 @@ export default function AdminDashboardPage() {
     }
   };
 
-  if (isLoading) return <div className="page-container"><LoadingSkeleton type="card" rows={4} /></div>;
+  if (isLoading) return <div className="page-container"><LoadingSkeleton type="dashboard" /></div>;
   if (error) return <div className="page-container"><ErrorState message={error} onRetry={load} /></div>;
 
   return (

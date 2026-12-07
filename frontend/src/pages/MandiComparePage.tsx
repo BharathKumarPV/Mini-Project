@@ -93,7 +93,7 @@ export default function MandiComparePage() {
           description="Choose a commodity to compare its prices across all markets with available data."
         />
       ) : isLoading ? (
-        <LoadingSkeleton type="text" rows={6} />
+        <LoadingSkeleton type="chart" />
       ) : error ? (
         <ErrorState message={error} onRetry={loadComparison} />
       ) : comparison.length === 0 ? (

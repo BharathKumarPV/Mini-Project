@@ -122,8 +122,11 @@ router.get('/history', async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  // Default: last 90 days
-  const toDate = toParsed.date ?? new Date();
+  // Default: last 90 days; include the entire `to` day when date-only YYYY-MM-DD is provided
+  const toDate = toParsed.date ? new Date(toParsed.date) : new Date();
+  if (typeof to === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(to.trim())) {
+    toDate.setUTCHours(23, 59, 59, 999);
+  }
   const fromDate = fromParsed.date ?? new Date(toDate.getTime() - 90 * 24 * 60 * 60 * 1000);
 
   where.priceDate = { gte: fromDate, lte: toDate };
@@ -136,7 +139,7 @@ router.get('/history', async (req: Request, res: Response): Promise<void> => {
       market: { select: { id: true, name: true, state: true, district: true } },
       variety: { select: { id: true, name: true } },
     },
-    take: 500,
+    take: 1000,
   });
 
   res.json({ data: prices });

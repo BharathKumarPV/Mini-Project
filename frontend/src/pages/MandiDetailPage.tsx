@@ -87,7 +87,7 @@ export default function MandiDetailPage() {
     loadPrices();
   }, [loadPrices]);
 
-  if (marketLoading) return <div className="page-container"><LoadingSkeleton type="text" rows={4} /></div>;
+  if (marketLoading) return <div className="page-container"><LoadingSkeleton type="detail" /></div>;
   if (notFound || (!market && !marketError)) {
     return (
       <div className="page-container">

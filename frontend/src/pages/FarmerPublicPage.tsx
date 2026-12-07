@@ -46,7 +46,7 @@ export default function FarmerPublicPage() {
     loadFarmer();
   }, [loadFarmer]);
 
-  if (loading) return <div className="page-container"><LoadingSkeleton type="text" rows={6} /></div>;
+  if (loading) return <div className="page-container"><LoadingSkeleton type="detail" /></div>;
   if (error) return (
     <div className="page-container max-w-4xl">
       <Link to="/marketplace" className="btn-ghost text-sm mb-6 inline-flex"><ArrowLeft className="w-4 h-4" /> Back to Marketplace</Link>

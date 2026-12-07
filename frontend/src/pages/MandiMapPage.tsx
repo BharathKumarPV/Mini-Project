@@ -103,7 +103,7 @@ export default function MandiMapPage() {
       {error ? (
         <ErrorState message={error} onRetry={loadMarkets} />
       ) : isLoading ? (
-        <LoadingSkeleton type="text" rows={4} />
+        <LoadingSkeleton type="map" rows={4} />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-sm text-gray-600">

@@ -66,7 +66,7 @@ export default function CommodityDetailPage() {
       .finally(() => setIsLoading(false));
   }, [id, page]);
 
-  if (commodityLoading) return <div className="page-container"><LoadingSkeleton type="text" rows={4} /></div>;
+  if (commodityLoading) return <div className="page-container"><LoadingSkeleton type="detail" /></div>;
   if (notFound || (!commodity && !commodityError)) {
     return (
       <div className="page-container">
