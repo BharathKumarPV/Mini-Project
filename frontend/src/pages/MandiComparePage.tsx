@@ -9,7 +9,6 @@ import EmptyState from '../components/UI/EmptyState';
 import ErrorState from '../components/UI/ErrorState';
 import type { Commodity } from '../types';
 import type { PriceCompareItem } from '../api/prices';
-import { Info } from 'lucide-react';
 
 export default function MandiComparePage() {
   const [searchParams] = useSearchParams();
@@ -17,7 +16,6 @@ export default function MandiComparePage() {
   const [commoditiesError, setCommoditiesError] = useState('');
   const [commodity, setCommodity] = useState(searchParams.get('commodity') || '');
   const [comparison, setComparison] = useState<PriceCompareItem[]>([]);
-  const [disclaimer, setDisclaimer] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -35,7 +33,6 @@ export default function MandiComparePage() {
   const loadComparison = useCallback(() => {
     if (!commodity) {
       setComparison([]);
-      setDisclaimer('');
       setError('');
       setIsLoading(false);
       return;
@@ -45,7 +42,6 @@ export default function MandiComparePage() {
     pricesApi.compare(commodity)
       .then(({ data }) => {
         setComparison(data.comparison);
-        setDisclaimer(data.disclaimer);
       })
       .catch((err) => {
         setError(apiError(err, 'Failed to load comparison data.').message);
@@ -63,8 +59,8 @@ export default function MandiComparePage() {
     <div className="page-container">
       <div className="mb-6">
         <h1 className="section-heading">Mandi Comparison</h1>
-        <p className="text-sm text-gray-500">
-          Compare indicative prices across markets for any commodity.
+        <p className="text-sm text-[#525252]">
+          Compare wholesale mandi prices across markets for any commodity.
         </p>
       </div>
 
@@ -100,15 +96,9 @@ export default function MandiComparePage() {
         <EmptyState title="No comparison data" description="No market price data available for this commodity in the last 14 days." />
       ) : (
         <>
-          {/* Disclaimer */}
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-6 flex items-start gap-2 text-sm">
-            <Info className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-            <span className="text-amber-800">{disclaimer}</span>
-          </div>
-
           {/* Chart */}
           <div className="card p-6 mb-6">
-            <h2 className="font-semibold mb-4">{commodity} — Indicative Price Comparison (₹/Quintal)</h2>
+            <h2 className="font-medium text-[#171717] mb-4">{commodity} — Market Price Comparison (₹/Quintal)</h2>
             <MandiCompareChart data={sortedComparison} height={360} />
           </div>
 
@@ -149,8 +139,8 @@ export default function MandiComparePage() {
             </table>
           </div>
 
-          <p className="text-xs text-gray-500 mt-3 text-center">
-            Indicative price differences only. Does not account for transport, mandi fees, or quality variation.
+          <p className="text-xs text-[#737373] mt-3 text-center">
+            Wholesale modal rates per quintal across APMC markets.
           </p>
         </>
       )}

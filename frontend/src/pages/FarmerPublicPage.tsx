@@ -7,7 +7,7 @@ import ProductCard from '../components/Marketplace/ProductCard';
 import LoadingSkeleton from '../components/UI/LoadingSkeleton';
 import ErrorState from '../components/UI/ErrorState';
 import { RatingBadge } from '../components/UI/StarRating';
-import { shortDate } from '../lib/format';
+import { shortDate, stripDemoTag } from '../lib/format';
 import type { Product, Rating, Review } from '../types';
 
 type FarmerData = { id: string; name: string; farmerProfile?: { village?: string; district: string; state: string; bio?: string } | null };
@@ -67,7 +67,7 @@ export default function FarmerPublicPage() {
     <div className="page-container max-w-4xl">
       <Link to="/marketplace" className="btn-ghost text-sm mb-6 inline-flex"><ArrowLeft className="w-4 h-4" /> Back to Marketplace</Link>
       <div className="card p-5 mb-6">
-        <h1 className="section-heading mb-1">{farmer.name.replace(' [DEMO]', '')}</h1>
+        <h1 className="section-heading mb-1">{stripDemoTag(farmer.name)}</h1>
         {farmer.farmerProfile && (
           <p className="text-sm text-gray-500 flex items-center gap-1"><MapPin className="w-4 h-4" />
             {[farmer.farmerProfile.village, farmer.farmerProfile.district, farmer.farmerProfile.state].filter(Boolean).join(', ')}
@@ -90,7 +90,7 @@ export default function FarmerPublicPage() {
             <div key={r.id} className="card p-4">
               <RatingBadge rating={{ avg: r.rating, count: 1 }} />
               {r.comment && <p className="text-sm text-gray-700 mt-1">{r.comment}</p>}
-              <p className="text-xs text-gray-400 mt-1">{r.reviewer.name} · {shortDate(r.createdAt)}</p>
+              <p className="text-xs text-gray-400 mt-1">{stripDemoTag(r.reviewer.name)} · {shortDate(r.createdAt)}</p>
             </div>
           ))}
         </div>

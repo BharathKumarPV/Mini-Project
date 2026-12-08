@@ -11,7 +11,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     bullets: [
       'Account identity: full name, email address, role (Farmer or Buyer), and optional mobile number.',
       'Location metadata: state, district, village or business name, and optional coordinates used to calculate haulage distance and regional market reference prices.',
-      'Marketplace and order records: produce listings, landed-price quotes, pooled batch allocations, test-mode payment records, reviews, and price alert preferences.',
+      'Marketplace and order records: produce listings, landed-price quotes, pooled batch allocations, payment transaction records, reviews, and price alert preferences.',
     ],
   },
   {
@@ -45,7 +45,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     tag: 'Retention',
     title: 'Retention and account requests',
     paragraphs: [
-      'Hosted preview environments may store evaluation data temporarily or across deployments depending on the configured database environment. To request deletion or updates for an account created with your email, contact the developer support address below.',
+      'Account, listing, and order records are retained while your account remains active. To request deletion or updates for an account created with your email, contact support using the address below.',
     ],
   },
 ];

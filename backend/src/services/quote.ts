@@ -51,8 +51,10 @@ export function buildQuote(q: QuoteInput): QuoteResult {
     distanceKm = haversineKm(q.farmerLoc, q.buyerLoc);
     distanceSource =
       q.farmerLoc.source === 'coordinates' && q.buyerLoc.source === 'coordinates' ? 'straight-line (coordinates)' : 'straight-line (district centroid)';
+  } else if (!q.farmerLoc) {
+    return { ok: false, code: 'LOCATION_UNKNOWN', error: 'Origin farm location is unavailable for this listing.' };
   } else {
-    return { ok: false, code: 'LOCATION_UNKNOWN', error: 'Farmer or buyer location is unknown. Set a district or coordinates to get a landed price.' };
+    return { ok: false, code: 'LOCATION_UNKNOWN', error: 'Set a valid Indian state and district to calculate delivery pricing.' };
   }
 
   const farmPricePerKgPaise = q.pricePaisePerListingUnit / factor;

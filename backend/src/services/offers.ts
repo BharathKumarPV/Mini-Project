@@ -100,7 +100,7 @@ export function computeOffersFromData(products: OfferProduct[], p: OfferParams) 
       isDemo: prod.isDemo,
       farmer: {
         id: prod.farmer.id,
-        name: prod.farmer.name,
+        name: prod.farmer.name.replace(/\s*\[DEMO\]/gi, '').trim(),
         district: prod.farmer.farmerProfile?.district ?? null,
         state: prod.farmer.farmerProfile?.state ?? null,
         rating: p.ratings?.[prod.farmer.id] ?? { avg: null, count: 0 },
@@ -145,7 +145,7 @@ export function computeOffersFromData(products: OfferProduct[], p: OfferParams) 
         referencePricePerKgPaise: p.reference?.pricePerKgPaise ?? null, config: cfg,
       });
       if (!q.ok) continue;
-      parts.push({ productId: o.productId, farmerId: o.farmer.id, farmerName: o.farmer.name, kg, totalPaise: q.landed.breakdown.totalPaise, perKgAllInPaise: q.landed.perKgAllInPaise });
+      parts.push({ productId: o.productId, farmerId: o.farmer.id, farmerName: o.farmer.name.replace(/\s*\[DEMO\]/gi, '').trim(), kg, totalPaise: q.landed.breakdown.totalPaise, perKgAllInPaise: q.landed.perKgAllInPaise });
       remaining -= kg;
     }
     const covered = parts.reduce((a, b) => a + b.kg, 0);

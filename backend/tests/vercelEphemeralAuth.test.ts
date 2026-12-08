@@ -8,6 +8,10 @@ const mocks = vi.hoisted(() => ({
       findUnique: vi.fn(),
       upsert: vi.fn(),
     },
+    buyerProfile: {
+      findUnique: vi.fn(),
+      upsert: vi.fn(),
+    },
   },
 }));
 
@@ -120,5 +124,85 @@ describe('authenticate serverless ephemeral DB fallback', () => {
 
     expect(next).not.toHaveBeenCalled();
     expect(state).toEqual({ statusCode: 401, body: { error: 'Invalid or inactive user' } });
+  });
+
+  it('syncs buyerProfile across ephemeral Vercel containers from verified JWT loc claim', async () => {
+    process.env.VERCEL = '1';
+    process.env.DATABASE_URL = 'file:/tmp/kisanconnect.db';
+
+    const token = jwt.sign(
+      {
+        id: 'usr-buyer-sync',
+        email: 'buyer.sync@example.com',
+        role: 'BUYER',
+        name: 'Sync Buyer',
+        loc: { state: 'Karnataka', district: 'Bangalore', syncedAt: Date.now() },
+      },
+      getJwtSecret(),
+      { expiresIn: '1h' }
+    );
+    mocks.prisma.user.findUnique.mockResolvedValueOnce({
+      id: 'usr-buyer-sync',
+      email: 'buyer.sync@example.com',
+      role: 'BUYER',
+      name: 'Sync Buyer',
+      isActive: true,
+    });
+    mocks.prisma.buyerProfile.findUnique.mockResolvedValueOnce(null);
+    mocks.prisma.buyerProfile.upsert.mockResolvedValueOnce({ userId: 'usr-buyer-sync' });
+
+    const req = { headers: { authorization: `Bearer ${token}` } } as unknown as AuthRequest;
+    const { res, state } = makeRes();
+    const next = vi.fn() as unknown as NextFunction;
+
+    await authenticate(req, res, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(state.statusCode).toBe(200);
+    expect(mocks.prisma.buyerProfile.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'usr-buyer-sync' },
+        create: expect.objectContaining({ state: 'Karnataka', district: 'Bangalore' }),
+      })
+    );
+  });
+
+  it('falls back to email lookup and still syncs buyerProfile if ephemeral user upsert hits P2002 email collision', async () => {
+    process.env.VERCEL = '1';
+    process.env.DATABASE_URL = 'file:/tmp/kisanconnect.db';
+
+    const token = jwt.sign(
+      {
+        id: 'usr-container-a',
+        email: 'buyer.collide@example.com',
+        role: 'BUYER',
+        name: 'Collide Buyer',
+        loc: { state: 'Karanataka', district: 'Banglore', syncedAt: Date.now() },
+      },
+      getJwtSecret(),
+      { expiresIn: '1h' }
+    );
+    mocks.prisma.user.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 'usr-container-b', role: 'BUYER', isActive: true });
+    mocks.prisma.user.upsert.mockRejectedValueOnce(Object.assign(new Error('Unique email'), { code: 'P2002' }));
+    mocks.prisma.buyerProfile.findUnique.mockResolvedValueOnce(null);
+    mocks.prisma.buyerProfile.upsert.mockResolvedValueOnce({ userId: 'usr-container-b' });
+
+    const req = { headers: { authorization: `Bearer ${token}` } } as unknown as AuthRequest;
+    const { res, state } = makeRes();
+    const next = vi.fn() as unknown as NextFunction;
+
+    await authenticate(req, res, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(state.statusCode).toBe(200);
+    expect(req.user?.id).toBe('usr-container-b');
+    expect(mocks.prisma.buyerProfile.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'usr-container-b' },
+        create: expect.objectContaining({ state: 'Karanataka', district: 'Banglore' }),
+      })
+    );
   });
 });

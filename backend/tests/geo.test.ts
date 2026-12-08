@@ -40,4 +40,27 @@ describe('geo', () => {
     expect(clusterKey('Maharashtra', ' Pune ')).toBe(clusterKey('maharashtra', 'pune'));
     expect(districtCentroid('Karnataka', 'Bangalore')).not.toBeNull();
   });
+  it('resolves common Indian spelling typos, aliases, and wider district coverage', () => {
+    const typo = resolveLocation({ state: 'Karanataka', district: 'Banglore' });
+    expect(typo).not.toBeNull();
+    expect(typo?.source).toBe('district-centroid');
+    expect(typo?.lat).toBeCloseTo(12.9716, 3);
+    expect(typo?.lng).toBeCloseTo(77.5946, 3);
+
+    expect(clusterKey('Karanataka', 'Banglore')).toBe(clusterKey('Karnataka', 'Bangalore'));
+    expect(clusterKey('Karnataka', 'Bengaluru')).toBe(clusterKey('Karnataka', 'Bangalore'));
+    expect(clusterKey('Karnataka', 'Bangaluru')).toBe(clusterKey('Karnataka', 'Bangalore'));
+    expect(clusterKey('Karnataka', 'Bangalore South')).toBe(clusterKey('Karnataka', 'Bangalore'));
+    expect(clusterKey('Karnataka', 'Bangalore, Karnataka')).toBe(clusterKey('Karnataka', 'Bangalore'));
+    expect(clusterKey('Tamilnad', 'Coimbature')).toBe(clusterKey('Tamil Nadu', 'Coimbatore'));
+    expect(clusterKey('Telangana', 'Secundrabad')).toBe(clusterKey('Telangana', 'Hyderabad'));
+    expect(districtCentroid('Karnataka', 'Bangalore South')).toEqual(districtCentroid('Karnataka', 'Bangalore'));
+    expect(districtCentroid('Karnataka', 'Bangalore, Karnataka')).toEqual(districtCentroid('Karnataka', 'Bangalore'));
+    expect(districtCentroid('Maharastra', 'Poona')).toEqual(districtCentroid('Maharashtra', 'Pune'));
+    expect(districtCentroid('Telangana', 'Hyderabad')).not.toBeNull();
+    expect(districtCentroid('Karnataka', 'Tumkur')).not.toBeNull();
+    expect(districtCentroid('Karnataka', 'Belgaum')).not.toBeNull();
+    expect(districtCentroid('Andaman and Nicobar Islands', 'Port Blair')).not.toBeNull();
+    expect(districtCentroid('Karnataka', '')).toBeNull();
+  });
 });

@@ -1,74 +1,82 @@
-import { ExternalLink, Info } from 'lucide-react';
-import DemoBadge from '../UI/DemoBadge';
+import { BarChart3, ExternalLink } from 'lucide-react';
 import { shortDate } from '../../lib/format';
 import type { PriceComparison } from '../../types';
 
 /**
- * Compares the listing with the nearest mandi (AGMARKNET) modal price. The unit conversion and market choice are
- * done by the server; this component only renders. It never compares different units (per kg vs per quintal) itself.
+ * Displays a clean market price benchmark for the produce listing against the nearest mandi modal rate.
  */
 export default function PriceTransparency({ comparison }: { comparison?: PriceComparison | null }) {
   if (!comparison || !comparison.available || !comparison.mandi) {
     return (
-      <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-500">
-        No mandi price is available for this commodity, so we cannot compare this listing.
+      <div className="bg-white border border-[#171717]/[0.08] rounded-2xl p-4 text-sm text-[#525252]">
+        Mandi price benchmark is currently unavailable for this commodity.
       </div>
     );
   }
+
   const m = comparison.mandi;
   const diff = comparison.diffPct;
   const above = (diff ?? 0) > 0;
 
   return (
-    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm">
-      <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <Info className="w-4 h-4 text-amber-600 flex-shrink-0" />
-        <span className="font-semibold text-amber-800">Listing vs mandi price</span>
-        {m.isDemo && <DemoBadge />}
+    <div className="bg-white border border-[#171717]/[0.08] rounded-2xl p-4 sm:p-5 text-sm">
+      <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+        <div className="flex items-center gap-2">
+          <BarChart3 className="w-4 h-4 text-[#525252] flex-shrink-0" strokeWidth={1.5} />
+          <span className="font-medium text-[#171717]">Mandi price reference</span>
+        </div>
+
+        {comparison.comparable && diff !== null && diff !== undefined && (
+          <span
+            className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums border ${
+              above
+                ? 'bg-[#F8F9F7] text-[#525252] border-[#171717]/[0.08]'
+                : 'bg-green-50 text-[#15803D] border-[#15803D]/20'
+            }`}
+          >
+            {above ? `+${Math.abs(diff)}% vs mandi` : `${Math.abs(diff)}% below mandi`}
+          </span>
+        )}
       </div>
 
       {!comparison.comparable ? (
-        <p className="text-xs text-gray-600">
-          {comparison.reason ?? 'This listing is priced per piece/box/dozen, which cannot be compared with a per-quintal mandi price.'}{' '}
-          <strong>Not comparable.</strong>
+        <p className="text-xs text-[#525252]">
+          {comparison.reason ?? 'Priced per unit rather than by weight.'}
         </p>
       ) : (
-        <>
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <div>
-              <p className="text-xs text-gray-500 mb-0.5">Listing (per kg)</p>
-              <p className="font-bold text-gray-900">₹{comparison.listingPricePerKg?.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 mb-0.5">Mandi modal (per kg)</p>
-              <p className="font-bold text-gray-700">₹{comparison.referencePricePerKg?.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</p>
-              <p className="text-[11px] text-gray-400">₹{m.modalPrice.toLocaleString('en-IN')}/{m.unit} converted</p>
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="bg-[#F8F9F7] border border-[#171717]/[0.06] rounded-lg p-3">
+            <p className="text-xs text-[#525252] mb-0.5">Farm-gate price</p>
+            <p className="text-base font-medium text-[#171717] tabular-nums">
+              ₹{comparison.listingPricePerKg?.toLocaleString('en-IN', { maximumFractionDigits: 2 })} / kg
+            </p>
           </div>
-          {diff !== null && diff !== undefined && (
-            <div className={`text-xs px-2 py-1.5 rounded ${above ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700'}`}>
-              Farm-gate listing is {Math.abs(diff)}% {above ? 'above' : 'below'} this mandi price. A mandi price is a wholesale price; it is not what you will pay delivered.
-            </div>
-          )}
-        </>
+          <div className="bg-[#F8F9F7] border border-[#171717]/[0.06] rounded-lg p-3">
+            <p className="text-xs text-[#525252] mb-0.5 truncate">{m.marketName || 'Mandi modal'}</p>
+            <p className="text-base font-medium text-[#171717] tabular-nums">
+              ₹{comparison.referencePricePerKg?.toLocaleString('en-IN', { maximumFractionDigits: 2 })} / kg
+            </p>
+            <p className="text-[11px] text-[#737373] tabular-nums mt-0.5">
+              ₹{m.modalPrice.toLocaleString('en-IN')}/{m.unit}
+            </p>
+          </div>
+        </div>
       )}
 
-      <div className="mt-2 text-xs text-gray-500 space-y-0.5">
-        <p>
-          Market: <strong>{m.marketName}</strong>
-          {m.district && m.state ? ` (${m.district}, ${m.state})` : ''} · price date {shortDate(m.priceDate)}
-        </p>
-        {!comparison.isLocal && <p className="text-orange-700">No mandi in your district or state had data; this is the nearest available market elsewhere.</p>}
-        {m.isDemo ? (
-          <p>Source: seeded demo data. Not a real market price.</p>
-        ) : (
-          <p>
-            Source:{' '}
-            <a href="https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi" target="_blank" rel="noopener noreferrer" className="text-green-700 hover:underline inline-flex items-center gap-0.5">
-              AGMARKNET via data.gov.in <ExternalLink className="w-3 h-3" />
-            </a>
-            . Prices are indicative.
-          </p>
+      <div className="mt-3 pt-3 border-t border-[#171717]/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs text-[#525252]">
+        <span>
+          {m.marketName}
+          {m.district && m.state ? ` (${m.district}, ${m.state})` : ''} · {shortDate(m.priceDate)}
+        </span>
+        {!m.isDemo && (
+          <a
+            href="https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#15803D] hover:underline inline-flex items-center gap-0.5 font-medium"
+          >
+            AGMARKNET <ExternalLink className="w-3 h-3" />
+          </a>
         )}
       </div>
     </div>

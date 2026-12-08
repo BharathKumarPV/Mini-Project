@@ -99,7 +99,7 @@ export async function loadQuoteContext(
 
   let quote: QuoteResult;
   if (a.fulfilment === 'BATCH' && !key) {
-    quote = { ok: false, code: 'LOCATION_UNKNOWN', error: 'Batch orders need your district and state. Add them to your profile.' };
+    quote = { ok: false, code: 'LOCATION_UNKNOWN', error: 'Set your delivery state and district to calculate delivery pricing.' };
   } else {
     quote = buildQuote({
       pricePaisePerListingUnit: a.product.pricePaise ?? toPaise(a.product.price),
@@ -126,7 +126,7 @@ const ORDER_IDEMPOTENCY_TTL_MS = 15 * 60_000;
 const ORDER_IDEMPOTENCY_MAX_ENTRIES = 1000;
 
 const ORDER_INCLUDE = {
-  items: true,
+  items: { include: { product: { select: { id: true, title: true, isDemo: true, commodity: { select: { name: true } } } } } },
   batch: true,
   buyer: { select: { id: true, name: true } },
   farmer: { select: { id: true, name: true } },
@@ -200,7 +200,7 @@ async function createOrderOnce(buyerId: string, input: CreateOrderInput, signal?
 
     if (landed.decision === 'DO_NOT_AUTO_CONFIRM' && !input.acknowledgeAboveReference) {
       throw new HttpError(409, 'REQUIRES_ACKNOWLEDGEMENT',
-        `All-in price is ${landed.pctVsReference}% above the local reference. Review the alternatives or confirm with "Proceed anyway".`,
+        `Delivered total is ${landed.pctVsReference}% above the local retail rate. Review lower-cost options or confirm to place your order.`,
         { landed });
     }
 

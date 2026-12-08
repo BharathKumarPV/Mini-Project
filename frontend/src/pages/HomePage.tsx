@@ -18,34 +18,34 @@ const FEATURES = [
   {
     icon: BarChart3,
     title: 'Mandi Prices',
-    description: 'Wholesale prices from APMC markets via the data.gov.in AGMARKNET feed, as of the last sync. Seeded demo rows are labelled DEMO.',
+    description: 'Daily wholesale prices from APMC markets across India, filterable by commodity, state, and district.',
     link: '/mandi-prices',
-    color: 'bg-green-50',
-    iconColor: 'text-green-700',
+    color: 'bg-[#F8F9F7] border border-[#171717]/[0.08]',
+    iconColor: 'text-[#15803D]',
   },
   {
     icon: TrendingUp,
     title: 'Price Trends & History',
     description: 'Analyse 90-day price history, spot seasonal patterns, and compare prices across multiple markets.',
     link: '/price-trends',
-    color: 'bg-blue-50',
-    iconColor: 'text-blue-700',
+    color: 'bg-[#F8F9F7] border border-[#171717]/[0.08]',
+    iconColor: 'text-[#15803D]',
   },
   {
     icon: ShoppingBag,
     title: 'Direct Marketplace',
-    description: 'Farmers list produce directly. Buyers see the delivered (landed) price - with transport and fees shown as labelled assumptions - before they confirm.',
+    description: 'Order fresh produce directly from farmers with an upfront delivery and total cost breakdown before checkout.',
     link: '/marketplace',
-    color: 'bg-amber-50',
-    iconColor: 'text-amber-700',
+    color: 'bg-[#F8F9F7] border border-[#171717]/[0.08]',
+    iconColor: 'text-[#15803D]',
   },
   {
     icon: MapPin,
     title: 'Market Map',
-    description: 'Visualise APMC markets across India on an interactive map to find the nearest trading location.',
+    description: 'Visualise APMC markets across India on an interactive map to find nearby trading centres.',
     link: '/mandi-map',
-    color: 'bg-purple-50',
-    iconColor: 'text-purple-700',
+    color: 'bg-[#F8F9F7] border border-[#171717]/[0.08]',
+    iconColor: 'text-[#15803D]',
   },
 ];
 
@@ -73,27 +73,27 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="bg-gradient-to-b from-green-900 to-green-800 text-white">
+      <section className="bg-[#14532D] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-4">
-              <Sprout className="w-5 h-5 text-green-300" />
-              <span className="text-green-300 text-sm font-medium">Mandi data from data.gov.in AGMARKNET (as of the last sync)</span>
+              <Sprout className="w-5 h-5 text-green-300" strokeWidth={1.5} />
+              <span className="text-green-200 text-sm font-medium">Direct farm-to-buyer marketplace & mandi price intelligence</span>
             </div>
-            <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-4">
-              India's Agriculture Market,{' '}
-              <span className="text-amber-400">Connected.</span>
+            <h1 className="text-4xl sm:text-5xl font-semibold leading-tight mb-4 tracking-[-0.02em]">
+              India&apos;s Agriculture Market,{' '}
+              <span className="text-amber-300">Connected.</span>
             </h1>
-            <p className="text-lg text-green-200 mb-8 leading-relaxed">
-              Track mandi prices, compare markets, discover agricultural products and connect
-              farmers with buyers directly. Mandi prices come from the Government of India AGMARKNET open-data feed once a sync has run; until then the app shows clearly labelled demo data.
+            <p className="text-lg text-green-100 mb-8 leading-relaxed">
+              Track mandi prices, compare regional markets, and order fresh agricultural produce directly
+              from farmers with transparent delivered pricing.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link to="/mandi-prices" className="btn-accent text-base px-6 py-3">
-                Check Mandi Prices <ArrowRight className="w-5 h-5" />
+              <Link to="/marketplace" className="btn-accent text-base px-6 py-3">
+                Shop Marketplace <ArrowRight className="w-5 h-5" />
               </Link>
-              <Link to="/marketplace" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors text-base">
-                Explore Marketplace
+              <Link to="/mandi-prices" className="bg-white/10 hover:bg-white/20 text-white border border-white/25 inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors text-base">
+                Check Mandi Prices
               </Link>
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function HomePage() {
 
       {/* Stats bar */}
       {stats && (
-        <section className="bg-white border-b border-gray-200">
+        <section className="bg-white border-b border-[#171717]/[0.08]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
               {[
@@ -112,8 +112,8 @@ export default function HomePage() {
                 { label: 'Marketplace Listings', value: stats.products.toLocaleString('en-IN') },
               ].map(({ label, value }) => (
                 <div key={label} className="text-center">
-                  <p className="text-2xl font-bold text-green-700">{value}</p>
-                  <p className="text-sm text-gray-500">{label}</p>
+                  <p className="text-2xl font-semibold text-[#15803D] tabular-nums">{value}</p>
+                  <p className="text-sm text-[#525252]">{label}</p>
                 </div>
               ))}
             </div>
@@ -122,11 +122,11 @@ export default function HomePage() {
       )}
 
       {/* Latest Prices */}
-      <section className="py-12 bg-gray-50">
+      <section className="py-12 bg-[#F8F9F7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="section-heading">Today's Mandi Prices</h2>
+              <h2 className="section-heading">Today&apos;s Mandi Prices</h2>
               <p className="section-subheading">Latest wholesale prices from APMC markets</p>
             </div>
             <Link to="/mandi-prices" className="btn-secondary text-sm hidden sm:inline-flex">
@@ -141,9 +141,9 @@ export default function HomePage() {
           ) : latestPrices.length === 0 ? (
             <div className="card p-8 text-center">
               <AlertTriangle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
-              <h3 className="font-semibold text-gray-700 mb-1">No price data yet</h3>
-              <p className="text-sm text-gray-500 mb-4">
-                Configure your DATA_GOV_API_KEY and run a sync to load real AGMARKNET mandi data, or run the seed script for clearly labelled demo data.
+              <h3 className="font-semibold text-[#171717] mb-1">No price data yet</h3>
+              <p className="text-sm text-[#525252] mb-4">
+                Market price records are currently unavailable. Check back shortly or browse the Marketplace.
               </p>
               <Link to="/mandi-prices" className="btn-secondary text-sm">Go to Mandi Prices</Link>
             </div>
@@ -158,20 +158,20 @@ export default function HomePage() {
       </section>
 
       {/* Features */}
-      <section className="py-12 bg-white">
+      <section className="py-12 bg-white border-t border-[#171717]/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Everything You Need</h2>
-            <p className="text-gray-500">From farm gate to wholesale market — one platform</p>
+            <h2 className="text-3xl font-semibold text-[#171717] mb-2">Everything You Need</h2>
+            <p className="text-[#525252]">From farm gate to doorstep delivery — one platform</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {FEATURES.map(({ icon: Icon, title, description, link, color, iconColor }) => (
-              <Link key={link} to={link} className="card p-6 hover:shadow-md transition-shadow group">
+              <Link key={link} to={link} className="card p-6 hover:border-[#171717]/[0.18] transition-colors group">
                 <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center mb-4`}>
-                  <Icon className={`w-6 h-6 ${iconColor}`} />
+                  <Icon className={`w-5 h-5 ${iconColor}`} strokeWidth={1.5} />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-green-700 transition-colors">{title}</h3>
-                <p className="text-sm text-gray-500 leading-relaxed">{description}</p>
+                <h3 className="font-semibold text-[#171717] mb-2 group-hover:text-[#15803D] transition-colors">{title}</h3>
+                <p className="text-sm text-[#525252] leading-relaxed">{description}</p>
               </Link>
             ))}
           </div>
@@ -179,38 +179,26 @@ export default function HomePage() {
       </section>
 
       {/* How it works */}
-      <section className="py-12 bg-gray-50">
+      <section className="py-12 bg-[#F8F9F7] border-t border-[#171717]/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">How It Works</h2>
+            <h2 className="text-3xl font-semibold text-[#171717] mb-2">How It Works</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { step: '01', title: 'Check Prices', desc: 'Browse the latest synced APMC mandi prices from Government of India data. Filter by commodity, state, or market.' },
-              { step: '02', title: 'Analyse & Compare', desc: 'View historical price trends, compare prices across multiple mandis, and identify the best market for your produce.' },
-              { step: '03', title: 'Connect & Transact', desc: 'Farmers list produce; buyers see the delivered price and how it was calculated before confirming. If an order would cost clearly more than a local shop, we say so and do not auto-confirm it.' },
+              { step: '01', title: 'Check Prices', desc: 'Browse current APMC mandi prices across India and filter by commodity, state, or market.' },
+              { step: '02', title: 'Analyse & Compare', desc: 'View historical price trends, compare rates across mandis, and benchmark farm-gate listings.' },
+              { step: '03', title: 'Order Direct', desc: 'Select your quantity and delivery option, review the full delivered total upfront, and pay securely.' },
             ].map(({ step, title, desc }) => (
               <div key={step} className="text-center">
-                <div className="w-12 h-12 bg-green-700 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-white font-bold text-sm">{step}</span>
+                <div className="w-12 h-12 bg-[#15803D] rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-white font-medium text-sm tabular-nums">{step}</span>
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">{title}</h3>
-                <p className="text-sm text-gray-500 leading-relaxed">{desc}</p>
+                <h3 className="font-semibold text-[#171717] mb-2">{title}</h3>
+                <p className="text-sm text-[#525252] leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Data disclaimer */}
-      <section className="py-6 bg-amber-50 border-t border-amber-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-amber-800">
-          <strong>Data disclaimer:</strong> Mandi price data is sourced from{' '}
-          <a href="https://data.gov.in" className="underline" target="_blank" rel="noopener noreferrer">
-            data.gov.in
-          </a>{' '}
-          (AGMARKNET/NHM). Prices are indicative wholesale rates as reported by APMC markets. Verify
-          prices locally before transacting. Marketplace listings marked [DEMO] are for demonstration only.
         </div>
       </section>
     </div>

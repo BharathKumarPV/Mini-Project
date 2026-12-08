@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Bell, Trash2 } from 'lucide-react';
 import { alertsApi } from '../../api/alerts';
 import { apiError } from '../../api/client';
-import DemoBadge from '../UI/DemoBadge';
+import { stripDemoTag } from '../../lib/format';
 import type { PriceAlert, Notification } from '../../types';
 
 export default function MyAlertsPanel() {
@@ -65,8 +65,8 @@ export default function MyAlertsPanel() {
         <div className="border-t border-gray-100 pt-3 space-y-2">
           {notes.map((n) => (
             <div key={n.id} className="text-xs">
-              <p className="font-medium flex items-center gap-1.5">{n.title}{n.isDemo && <DemoBadge label="DEMO" />}</p>
-              <p className="text-gray-500">{n.message}</p>
+              <p className="font-medium flex items-center gap-1.5">{stripDemoTag(n.title)}</p>
+              <p className="text-gray-500">{stripDemoTag(n.message)}</p>
             </div>
           ))}
         </div>

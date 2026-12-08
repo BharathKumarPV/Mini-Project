@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { getJwtSecret, getGoogleClientId } from '../config/env';
 import { HttpError } from '../lib/httpError';
-import { signToken } from '../services/authService';
+import { signToken, type JwtLocation } from '../services/authService';
 import {
   signGoogleOnboardingToken,
   verifyGoogleIdToken,
@@ -129,7 +129,17 @@ export function createAuthRouter(env?: NodeJS.ProcessEnv): Router {
       select: { id: true, name: true, email: true, role: true, createdAt: true },
     });
 
-    const token = signToken({ id: user.id, email: user.email, role: user.role, name: user.name });
+    const loc: JwtLocation | undefined =
+      state && district
+        ? {
+            state,
+            district,
+            ...(village ? { village } : {}),
+            ...(latitude !== undefined && longitude !== undefined ? { latitude, longitude } : {}),
+            syncedAt: Date.now(),
+          }
+        : undefined;
+    const token = signToken({ id: user.id, email: user.email, role: user.role, name: user.name, ...(loc ? { loc } : {}) });
     res.status(201).json({ user, token });
   });
 
@@ -142,7 +152,16 @@ export function createAuthRouter(env?: NodeJS.ProcessEnv): Router {
 
     const rawEmail = parsed.data.email.trim();
     const lowerEmail = rawEmail.toLowerCase();
-    const loginSelect = { id: true, name: true, email: true, role: true, isActive: true, passwordHash: true } as const;
+    const loginSelect = {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      isActive: true,
+      passwordHash: true,
+      farmerProfile: { select: { state: true, district: true, village: true, latitude: true, longitude: true, updatedAt: true } },
+      buyerProfile: { select: { state: true, district: true, latitude: true, longitude: true, updatedAt: true } },
+    } as const;
     const user =
       (await prisma.user.findUnique({ where: { email: rawEmail }, select: loginSelect })) ??
       (lowerEmail !== rawEmail ? await prisma.user.findUnique({ where: { email: lowerEmail }, select: loginSelect }) : null);
@@ -158,7 +177,18 @@ export function createAuthRouter(env?: NodeJS.ProcessEnv): Router {
       return;
     }
 
-    const token = signToken({ id: user.id, email: user.email, role: user.role, name: user.name });
+    const existingProfile = user.role === 'FARMER' ? user.farmerProfile : user.role === 'BUYER' ? user.buyerProfile : null;
+    const loc: JwtLocation | undefined =
+      existingProfile?.state && existingProfile?.district
+        ? {
+            state: existingProfile.state,
+            district: existingProfile.district,
+            latitude: existingProfile.latitude ?? null,
+            longitude: existingProfile.longitude ?? null,
+            syncedAt: existingProfile.updatedAt ? new Date(existingProfile.updatedAt).getTime() : Date.now(),
+          }
+        : undefined;
+    const token = signToken({ id: user.id, email: user.email, role: user.role, name: user.name, ...(loc ? { loc } : {}) });
     res.json({
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
       token,
@@ -187,8 +217,14 @@ export function createAuthRouter(env?: NodeJS.ProcessEnv): Router {
     }
 
     const existing =
-      (await prisma.user.findUnique({ where: { googleSub: claims.sub } })) ??
-      (await prisma.user.findUnique({ where: { email: claims.email } }));
+      (await prisma.user.findUnique({
+        where: { googleSub: claims.sub },
+        include: { farmerProfile: true, buyerProfile: true },
+      })) ??
+      (await prisma.user.findUnique({
+        where: { email: claims.email },
+        include: { farmerProfile: true, buyerProfile: true },
+      }));
 
     if (existing) {
       if (!existing.isActive) {
@@ -212,11 +248,23 @@ export function createAuthRouter(env?: NodeJS.ProcessEnv): Router {
         });
       }
 
+      const googleProfile = existing.role === 'FARMER' ? existing.farmerProfile : existing.role === 'BUYER' ? existing.buyerProfile : null;
+      const loc: JwtLocation | undefined =
+        googleProfile?.state && googleProfile?.district
+          ? {
+              state: googleProfile.state,
+              district: googleProfile.district,
+              latitude: googleProfile.latitude ?? null,
+              longitude: googleProfile.longitude ?? null,
+              syncedAt: googleProfile.updatedAt ? new Date(googleProfile.updatedAt).getTime() : Date.now(),
+            }
+          : undefined;
       const token = signToken({
         id: existing.id,
         email: existing.email,
         role: existing.role,
         name: existing.name,
+        ...(loc ? { loc } : {}),
       });
       res.json({
         status: 'SIGNED_IN',
@@ -284,7 +332,14 @@ export function createAuthRouter(env?: NodeJS.ProcessEnv): Router {
         });
       });
 
-      const token = signToken({ id: user.id, email: user.email, role: user.role, name: user.name });
+      const loc: JwtLocation = {
+        state,
+        district,
+        ...(village ? { village } : {}),
+        ...(latitude !== undefined && longitude !== undefined ? { latitude, longitude } : {}),
+        syncedAt: Date.now(),
+      };
+      const token = signToken({ id: user.id, email: user.email, role: user.role, name: user.name, loc });
       res.status(201).json({ user, token });
     } catch (err) {
       if (sendAuthHttpError(res, err)) return;
@@ -328,20 +383,36 @@ export function createAuthRouter(env?: NodeJS.ProcessEnv): Router {
     }
     const { state, district, village, latitude, longitude } = parsed.data;
     const role = req.user!.role;
+    const loc: JwtLocation = {
+      state,
+      district,
+      ...(village !== undefined ? { village } : {}),
+      latitude: latitude ?? null,
+      longitude: longitude ?? null,
+      syncedAt: Date.now(),
+    };
+    const issueLocationToken = () =>
+      signToken({
+        id: req.user!.id,
+        email: req.user!.email,
+        role: req.user!.role,
+        name: req.user!.name,
+        loc,
+      });
     if (role === 'FARMER') {
       const profile = await prisma.farmerProfile.upsert({
         where: { userId: req.user!.id },
         create: { userId: req.user!.id, state, district, village, latitude, longitude },
         update: { state, district, ...(village !== undefined ? { village } : {}), latitude: latitude ?? null, longitude: longitude ?? null },
       });
-      res.json({ profile });
+      res.json({ profile, token: issueLocationToken() });
     } else if (role === 'BUYER') {
       const profile = await prisma.buyerProfile.upsert({
         where: { userId: req.user!.id },
         create: { userId: req.user!.id, state, district, latitude, longitude },
         update: { state, district, latitude: latitude ?? null, longitude: longitude ?? null },
       });
-      res.json({ profile });
+      res.json({ profile, token: issueLocationToken() });
     } else {
       res.status(400).json({ error: 'Only farmers and buyers have a location profile' });
     }

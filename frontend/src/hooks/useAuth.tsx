@@ -9,6 +9,7 @@ interface AuthContextType {
   loginWithGoogle: (idToken: string) => Promise<GoogleSignInResponse>;
   completeGoogleSignIn: (payload: GoogleCompletePayload) => Promise<User>;
   setAuth: (user: User, token: string) => void;
+  updateToken: (nextToken: string) => void;
   logout: () => void;
   isLoading: boolean;
   isAuthenticated: boolean;
@@ -78,6 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('kisan_user', JSON.stringify(nextUser));
   };
 
+  const updateToken = (nextToken: string) => {
+    setToken(nextToken);
+    localStorage.setItem('kisan_token', nextToken);
+  };
+
   const login = async (email: string, password: string) => {
     const { data } = await authApi.login(email, password);
     setAuth(data.user, data.token);
@@ -113,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginWithGoogle,
         completeGoogleSignIn,
         setAuth,
+        updateToken,
         logout,
         isLoading,
         isAuthenticated: !!user,

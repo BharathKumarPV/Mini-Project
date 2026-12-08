@@ -148,6 +148,7 @@ describe('Market pages, LocationForm, and Alerts', () => {
 
       expect(await screen.findByText('Onion')).toBeInTheDocument();
       expect(screen.getByText(/Lasalgaon APMC, Maharashtra/)).toBeInTheDocument();
+      expect(screen.queryByText(/Data disclaimer/i)).not.toBeInTheDocument();
     });
   });
 
@@ -251,6 +252,66 @@ describe('Market pages, LocationForm, and Alerts', () => {
       expect(await screen.findByRole('heading', { name: 'Fresh Nashik Onions' })).toBeInTheDocument();
     });
 
+    it('ProductDetailPage strips [DEMO] tags and omits caution disclaimers and not-built notices for clean e-commerce shopping', async () => {
+      vi.mocked(marketplaceApi.getProduct).mockResolvedValueOnce({
+        data: {
+          product: makeProduct({
+            title: 'Onion, Bhopal [DEMO]',
+            isDemo: true,
+            unit: 'Quintal',
+            price: 1380,
+            pricePerKg: 13.8,
+            quantity: 90,
+            quantityKg: 9000,
+            location: 'Bhopal, Madhya Pradesh',
+            farmer: {
+              id: 'farmer-10',
+              name: 'Meena Verma [DEMO]',
+              farmerProfile: { district: 'Bhopal', state: 'Madhya Pradesh' },
+            },
+          }),
+          priceComparison: makePriceComparison({
+            listingPricePerKg: 13.8,
+            referencePricePerKg: 13,
+            diffPct: 6.2,
+            isLocal: false,
+            matchedBy: 'any',
+            mandi: {
+              marketName: 'Ahmedabad APMC',
+              state: 'Gujarat',
+              district: 'Ahmedabad',
+              priceDate: '2026-12-07T00:00:00.000Z',
+              modalPrice: 1300,
+              unit: 'Quintal',
+              source: 'demo-seed',
+              isDemo: true,
+            },
+          }),
+          latestMarketPrice: makeMarketPrice(),
+        },
+      } as never);
+
+      renderWithRouter(<ProductDetailPage />, {
+        route: '/marketplace/prod-demo-1',
+        path: '/marketplace/:id',
+        withAuth: true,
+      });
+
+      expect(await screen.findByRole('heading', { name: 'Onion, Bhopal' })).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'Onion, Bhopal' })).toHaveAttribute(
+        'src',
+        expect.stringContaining('/images/produce/onion.jpg'),
+      );
+      expect(screen.queryByText(/\[DEMO\]/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/DEMO listing/i)).not.toBeInTheDocument();
+      expect(screen.getByText('Mandi price reference')).toBeInTheDocument();
+      expect(screen.getByText('+6.2% vs mandi')).toBeInTheDocument();
+      expect(screen.queryByText(/Not a real market price/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/No mandi in your district or state had data/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/it is not what you will pay delivered/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Not built in this version/i)).not.toBeInTheDocument();
+    });
+
     it('FarmerPublicPage renders 404 UI with Back link and retries on non-404 error', async () => {
       const user = userEvent.setup();
       vi.mocked(marketplaceApi.getFarmer).mockRejectedValueOnce(axiosError(404, 'No farmer'));
@@ -275,7 +336,18 @@ describe('Market pages, LocationForm, and Alerts', () => {
               farmerProfile: { village: 'Niphad', district: 'Nashik', state: 'Maharashtra' },
             },
             rating: { avg: 4.8, count: 4 },
-            reviews: [],
+            reviews: [
+              {
+                id: 'rev-1',
+                orderId: 'ord-1',
+                reviewerId: 'buyer-1',
+                farmerId: 'farmer-1',
+                rating: 5,
+                comment: 'Fresh produce and timely dispatch.',
+                createdAt: '2026-12-01T00:00:00.000Z',
+                reviewer: { id: 'buyer-1', name: 'Priya Traders [DEMO]' },
+              },
+            ],
             products: [makeProduct()],
           },
         } as never);
@@ -290,6 +362,8 @@ describe('Market pages, LocationForm, and Alerts', () => {
 
       expect(await screen.findByRole('heading', { name: 'Ramesh Patil' })).toBeInTheDocument();
       expect(screen.getByText('Fresh Nashik Onions')).toBeInTheDocument();
+      expect(screen.getByText(/Priya Traders/)).toBeInTheDocument();
+      expect(screen.queryByText(/\[DEMO\]/)).not.toBeInTheDocument();
     });
   });
 
@@ -434,6 +508,7 @@ describe('Market pages, LocationForm, and Alerts', () => {
 
       expect(await screen.findByText(/Onion @ Lasalgaon APMC ≥ ₹2,500\/qtl/)).toBeInTheDocument();
       expect(screen.getByText('Onion price alert triggered')).toBeInTheDocument();
+      expect(screen.queryByText('DEMO')).not.toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: 'Pause' }));
       expect(await screen.findByText('Toggle failed')).toBeInTheDocument();
@@ -454,18 +529,29 @@ describe('Market pages, LocationForm, and Alerts', () => {
       const { unmount } = renderWithRouter(<PrivacyPolicyPage />, { route: '/privacy' });
       expect(screen.getByRole('heading', { name: 'KisanConnect Privacy Policy' })).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: /How Google Sign-In works/i })).toBeInTheDocument();
+      expect(screen.queryByText(/test-mode/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/evaluation/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/student project/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/disclaimer/i)).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Read Terms of Service' })).toHaveAttribute('href', '/terms');
       unmount();
 
       const termsRender = renderWithRouter(<TermsOfServicePage />, { route: '/terms' });
       expect(screen.getByRole('heading', { name: 'KisanConnect Terms of Service' })).toBeInTheDocument();
-      expect(screen.getByRole('heading', { name: /Test-mode checkout and refunds/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Checkout, payments, and refunds/i })).toBeInTheDocument();
+      expect(screen.queryByText(/student project/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/unbuilt integrations/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/\[DEMO\]/i)).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Read Privacy Policy' })).toHaveAttribute('href', '/privacy');
       termsRender.unmount();
 
       renderWithRouter(<Footer />);
       expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
       expect(screen.getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/terms');
+      expect(screen.getByText(/KisanConnect\. All rights reserved\./i)).toBeInTheDocument();
+      expect(screen.queryByText(/Student project/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Test-mode HMAC/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/are not built/i)).not.toBeInTheDocument();
     });
   });
 });

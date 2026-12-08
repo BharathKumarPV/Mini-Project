@@ -7,7 +7,6 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  Cell,
 } from 'recharts';
 import type { PriceCompareItem } from '../../api/prices';
 
@@ -15,8 +14,6 @@ interface MandiCompareChartProps {
   data: PriceCompareItem[];
   height?: number;
 }
-
-const COLORS = ['#15803d', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16'];
 
 export default function MandiCompareChart({ data, height = 320 }: MandiCompareChartProps) {
   if (data.length === 0) {
@@ -60,25 +57,13 @@ export default function MandiCompareChart({ data, height = 320 }: MandiCompareCh
             contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 12 }}
           />
           <Legend verticalAlign="top" height={32} iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="min" name="Min Price" fill="#3b82f6" radius={[2, 2, 0, 0]} isAnimationActive={false}>
-            {chartData.map((_, i) => (
-              <Cell key={i} fill={`${COLORS[i % COLORS.length]}33`} />
-            ))}
-          </Bar>
-          <Bar dataKey="modal" name="Modal Price" fill="#15803d" radius={[2, 2, 0, 0]} isAnimationActive={false}>
-            {chartData.map((_, i) => (
-              <Cell key={i} fill={COLORS[i % COLORS.length]} />
-            ))}
-          </Bar>
-          <Bar dataKey="max" name="Max Price" fill="#ef4444" radius={[2, 2, 0, 0]} isAnimationActive={false}>
-            {chartData.map((_, i) => (
-              <Cell key={i} fill={`${COLORS[i % COLORS.length]}99`} />
-            ))}
-          </Bar>
+          <Bar dataKey="min" name="Min Price" fill="#d4d4d4" radius={[2, 2, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="modal" name="Modal Price" fill="#15803d" radius={[2, 2, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="max" name="Max Price" fill="#737373" radius={[2, 2, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
-      <p className="text-xs text-gray-500 text-center mt-1">
-        Indicative price difference. Does not account for transport, commission, or local taxes.
+      <p className="text-xs text-[#737373] text-center mt-1">
+        Wholesale APMC rates per quintal across markets.
       </p>
     </div>
   );

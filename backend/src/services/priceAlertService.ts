@@ -47,11 +47,10 @@ export async function checkAndTriggerAlerts(): Promise<void> {
               userId: alert.userId,
               type: 'PRICE_ALERT',
               isDemo,
-              title: `${isDemo ? '[DEMO] ' : ''}Price Alert: ${alert.commodity.name}`,
+              title: `Price Alert: ${alert.commodity.name}`,
               message:
                 `The price of ${alert.commodity.name} has ${direction} ₹${alert.targetPrice}/Quintal. ` +
-                `Latest modal price: ₹${latestPrice.modalPrice}/Quintal at ${latestPrice.market?.name ?? 'a market'} as of ${latestPrice.priceDate.toLocaleDateString('en-IN')}.` +
-                (isDemo ? ' This alert was triggered by DEMO data, not a live mandi price.' : ''),
+                `Latest modal price: ₹${latestPrice.modalPrice}/Quintal at ${latestPrice.market?.name ?? 'a market'} as of ${latestPrice.priceDate.toLocaleDateString('en-IN')}.`,
               data: JSON.stringify({ alertId: alert.id, commodityId: alert.commodityId, isDemo }),
             },
           });

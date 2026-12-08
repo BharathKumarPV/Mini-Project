@@ -56,7 +56,14 @@ describe('Marketplace & Orders: ProductCard, CheckoutPanel, OrdersPanel', () => 
 
       renderWithRouter(<ProductCard product={product} />);
 
-      expect(screen.getByText('DEMO')).toBeInTheDocument();
+      expect(screen.queryByText('DEMO')).not.toBeInTheDocument();
+      expect(screen.queryByText(/\[DEMO\]/)).not.toBeInTheDocument();
+      const img = screen.getByRole('img', { name: /Fresh Nashik Onions/i });
+      expect(img).toHaveAttribute(
+        'src',
+        expect.stringContaining('/images/produce/'),
+      );
+      expect(img).not.toHaveAttribute('loading', 'lazy');
       expect(screen.getByText('₹2,400')).toBeInTheDocument();
       expect(screen.getByText('/Quintal')).toBeInTheDocument();
       expect(screen.getByText('≈ ₹24/kg')).toBeInTheDocument();
@@ -141,9 +148,11 @@ describe('Marketplace & Orders: ProductCard, CheckoutPanel, OrdersPanel', () => 
       vi.mocked(ordersApi.quote)
         .mockRejectedValueOnce(axiosError(422, 'Delivery location is required.', 'LOCATION_UNKNOWN'))
         .mockResolvedValueOnce({ data: makeQuoteResponse() } as never);
-      vi.mocked(authApi.updateLocation).mockResolvedValueOnce({ data: { ok: true } } as never);
+      vi.mocked(authApi.updateLocation).mockResolvedValueOnce({ data: { ok: true, token: 'synced-loc-jwt' } } as never);
 
       renderWithRouter(<CheckoutPanel product={product} />);
+      expect(screen.queryByText(/configurable assumptions/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/HMAC-verified test gateway/i)).not.toBeInTheDocument();
 
       await user.type(screen.getByPlaceholderText('e.g. 5 or 2.5'), '20');
       await user.click(screen.getByRole('button', { name: /Show landed price/i }));
@@ -162,6 +171,7 @@ describe('Marketplace & Orders: ProductCard, CheckoutPanel, OrdersPanel', () => 
         });
       });
       await waitFor(() => {
+        expect(localStorage.getItem('kisan_token')).toBe('synced-loc-jwt');
         expect(ordersApi.quote).toHaveBeenCalledTimes(2);
       });
       expect(await screen.findByText('All-in price is at or below the local reference.')).toBeInTheDocument();
@@ -206,6 +216,34 @@ describe('Marketplace & Orders: ProductCard, CheckoutPanel, OrdersPanel', () => 
       expect(key3).toBe(key1);
       expect(await screen.findByText(/Order placed\. Waiting for the farmer to accept\./i)).toBeInTheDocument();
     });
+
+    it('lets buyers confirm seamlessly without a blocking checkbox when quote is above wholesale benchmark', async () => {
+      const user = userEvent.setup();
+      const product = makeProduct({ quantity: 500, quantityKg: 500, unit: 'KG' });
+      const highQuote = makeQuoteResponse();
+      highQuote.landed.decision = 'DO_NOT_AUTO_CONFIRM';
+      highQuote.landed.pctVsReference = 28;
+      vi.mocked(ordersApi.quote).mockResolvedValueOnce({ data: highQuote } as never);
+      vi.mocked(ordersApi.create).mockResolvedValueOnce({
+        data: { order: makeOrder({ id: 'ord-high', fulfilment: 'BATCH' }) },
+      } as never);
+
+      renderWithRouter(<CheckoutPanel product={product} />);
+      await user.type(screen.getByPlaceholderText('e.g. 5 or 2.5'), '10');
+      await user.click(screen.getByRole('button', { name: /Show landed price/i }));
+
+      const confirmBtn = await screen.findByRole('button', { name: /Confirm order · ₹689\.72/i });
+      expect(screen.queryByRole('button', { name: /Proceed anyway/i })).not.toBeInTheDocument();
+      expect(screen.queryByText(/ASSUMPTIONS, not measured values/i)).not.toBeInTheDocument();
+
+      await user.click(confirmBtn);
+      await waitFor(() => {
+        expect(ordersApi.create).toHaveBeenCalledWith(
+          expect.objectContaining({ acknowledgeAboveReference: true }),
+          expect.any(String),
+        );
+      });
+    });
   });
 
   describe('OrdersPanel', () => {
@@ -213,7 +251,9 @@ describe('Marketplace & Orders: ProductCard, CheckoutPanel, OrdersPanel', () => 
       const user = userEvent.setup();
       vi.mocked(ordersApi.list)
         .mockRejectedValueOnce(axiosError(500, 'Orders service unavailable'))
-        .mockResolvedValueOnce({ data: { data: [makeOrder()] } } as never);
+        .mockResolvedValueOnce({
+          data: { data: [makeOrder({ isDemo: true, decision: 'DO_NOT_AUTO_CONFIRM' })] },
+        } as never);
 
       renderWithRouter(<OrdersPanel />, {
         withAuth: true,
@@ -225,6 +265,8 @@ describe('Marketplace & Orders: ProductCard, CheckoutPanel, OrdersPanel', () => 
       await user.click(screen.getByRole('button', { name: /Try again/i }));
 
       expect(await screen.findByText('Fresh Nashik Onions')).toBeInTheDocument();
+      expect(screen.queryByText('Sample')).not.toBeInTheDocument();
+      expect(screen.queryByText(/proceed anyway/i)).not.toBeInTheDocument();
       expect(screen.getByText('PENDING')).toBeInTheDocument();
       expect(screen.getByText(/Batch OPEN: 120\/200 kg/)).toBeInTheDocument();
     });
@@ -262,6 +304,46 @@ describe('Marketplace & Orders: ProductCard, CheckoutPanel, OrdersPanel', () => 
         expect(onChanged).toHaveBeenCalledTimes(1);
       });
       expect(await screen.findByText('ACCEPTED')).toBeInTheDocument();
+    });
+
+    it('hides internal TEST_GATEWAY label on expanded order payment details', async () => {
+      const user = userEvent.setup();
+      const paidOrder = makeOrder({
+        id: 'ord-paid-1',
+        status: 'ACCEPTED',
+        paymentStatus: 'PAID',
+        latestPayment: {
+          id: 'pay-1',
+          orderId: 'ord-paid-1',
+          provider: 'TEST_GATEWAY',
+          gatewayOrderId: 'kc_ord_1',
+          gatewayPaymentId: 'kc_pay_1',
+          amountPaise: 68972,
+          currency: 'INR',
+          method: 'UPI',
+          status: 'CAPTURED',
+          failureReason: null,
+          refundId: null,
+          refundedPaise: null,
+          refundedAt: null,
+          paidAt: '2026-12-01T09:00:00.000Z',
+          createdAt: '2026-12-01T09:00:00.000Z',
+          updatedAt: '2026-12-01T09:00:00.000Z',
+        },
+      });
+      vi.mocked(ordersApi.list).mockResolvedValueOnce({ data: { data: [paidOrder] } } as never);
+      vi.mocked(ordersApi.get).mockResolvedValueOnce({ data: { order: paidOrder } } as never);
+
+      renderWithRouter(<OrdersPanel />, {
+        withAuth: true,
+        user: makeUser({ id: 'buyer-1', role: 'BUYER' }),
+      });
+
+      const expandBtn = await screen.findByRole('button', { name: /Fresh Nashik Onions/i });
+      await user.click(expandBtn);
+
+      expect(await screen.findByText(/Payment: CAPTURED via UPI/i)).toBeInTheDocument();
+      expect(screen.queryByText(/TEST_GATEWAY/i)).not.toBeInTheDocument();
     });
   });
 });

@@ -4,7 +4,7 @@ import { AlertCircle, ArrowLeft, Eye, EyeOff, Sprout } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { apiError } from '../api/client';
 import GoogleSignInButton from '../components/Auth/GoogleSignInButton';
-import { INDIAN_STATES } from '../lib/states';
+import { INDIAN_STATES, getDistrictSuggestions } from '../lib/states';
 
 // Quick-login buttons exist for local demos only. Enable on a deployed demo with VITE_SHOW_DEMO_LOGINS=true.
 const SHOW_DEMO_LOGINS = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_LOGINS === 'true';
@@ -228,6 +228,7 @@ export default function LoginPage() {
                   </label>
                   <input
                     id="google-district"
+                    list="kc-google-districts"
                     type="text"
                     required
                     minLength={2}
@@ -236,6 +237,9 @@ export default function LoginPage() {
                     placeholder="Pune"
                     className="w-full h-11 px-3 rounded-lg bg-white border border-[#171717]/[0.12] text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#15803D] transition-colors duration-150"
                   />
+                  <datalist id="kc-google-districts">
+                    {getDistrictSuggestions(stateName).map((d) => <option key={d} value={d} />)}
+                  </datalist>
                 </div>
                 <div>
                   <label htmlFor="google-state" className="block text-sm font-medium text-[#171717] mb-1.5">

@@ -1,4 +1,4 @@
-import { RefreshCw, Clock, AlertTriangle, ExternalLink } from 'lucide-react';
+import { RefreshCw, Clock, ExternalLink } from 'lucide-react';
 import type { DataFreshnessMeta } from '../../types';
 
 interface DataFreshnessBadgeProps {
@@ -48,15 +48,7 @@ export default function DataFreshnessBadge({ meta, className = '' }: DataFreshne
       ) : (
         <div className="flex items-center gap-1 text-gray-400">
           <RefreshCw className="w-3 h-3" />
-          <span>Not yet synced</span>
-        </div>
-      )}
-
-      {/* API not configured warning */}
-      {!meta.apiConfigured && (
-        <div className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
-          <AlertTriangle className="w-3 h-3" />
-          <span>API key not configured — showing cached/demo data</span>
+          <span>Latest archive</span>
         </div>
       )}
     </div>

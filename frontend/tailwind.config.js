@@ -34,7 +34,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['-apple-system', 'Segoe UI', 'system-ui', 'sans-serif'],
+        sans: ['DM Sans', '-apple-system', 'Segoe UI', 'system-ui', 'sans-serif'],
       },
     },
   },

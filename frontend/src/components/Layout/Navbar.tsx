@@ -14,6 +14,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { stripDemoTag } from '../../lib/format';
 
 const mainNav = [
   { to: '/mandi-prices', label: 'Mandi Prices', icon: BarChart3 },
@@ -41,6 +42,9 @@ export default function Navbar() {
     if (user.role === 'ADMIN') return '/admin-dashboard';
     return '/';
   };
+
+  const displayName = stripDemoTag(user?.name) || user?.name || '';
+  const initial = (displayName[0] ?? 'U').toUpperCase();
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -83,9 +87,9 @@ export default function Navbar() {
                   className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   <div className="w-7 h-7 bg-green-100 rounded-full flex items-center justify-center">
-                    <span className="text-green-700 text-xs font-bold">{user.name[0].toUpperCase()}</span>
+                    <span className="text-green-700 text-xs font-bold">{initial}</span>
                   </div>
-                  <span className="max-w-[120px] truncate">{user.name.replace(' [DEMO]', '')}</span>
+                  <span className="max-w-[120px] truncate">{displayName}</span>
                   <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
                 </button>
 
@@ -132,9 +136,9 @@ export default function Navbar() {
                 className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 min-w-0"
               >
                 <div className="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-green-700 text-[11px] font-bold">{user.name[0].toUpperCase()}</span>
+                  <span className="text-green-700 text-[11px] font-bold">{initial}</span>
                 </div>
-                <span className="max-w-[96px] truncate">{user.name.replace(' [DEMO]', '')}</span>
+                <span className="max-w-[96px] truncate">{displayName}</span>
               </Link>
             ) : (
               <Link to="/login" className="btn-ghost px-2.5 py-1.5 text-xs whitespace-nowrap">

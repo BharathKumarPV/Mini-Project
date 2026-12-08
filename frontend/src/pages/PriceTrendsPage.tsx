@@ -138,19 +138,19 @@ export default function PriceTrendsPage() {
           {prices.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
               <div className="card p-4 text-center">
-                <p className="text-xs text-gray-500 mb-1">Average Modal Price</p>
-                <p className="text-2xl font-bold text-green-700">₹{Math.round(avgModal).toLocaleString('en-IN')}</p>
-                <p className="text-xs text-gray-400">per Quintal</p>
+                <p className="text-xs text-[#525252] mb-1">Average Modal Price</p>
+                <p className="text-2xl font-medium text-[#15803D] tabular-nums">₹{Math.round(avgModal).toLocaleString('en-IN')}</p>
+                <p className="text-xs text-[#737373]">per Quintal</p>
               </div>
               <div className="card p-4 text-center">
-                <p className="text-xs text-gray-500 mb-1">Lowest Price</p>
-                <p className="text-2xl font-bold text-blue-600">₹{minModal.toLocaleString('en-IN')}</p>
-                <p className="text-xs text-gray-400">per Quintal</p>
+                <p className="text-xs text-[#525252] mb-1">Lowest Price</p>
+                <p className="text-2xl font-medium text-[#171717] tabular-nums">₹{minModal.toLocaleString('en-IN')}</p>
+                <p className="text-xs text-[#737373]">per Quintal</p>
               </div>
               <div className="card p-4 text-center">
-                <p className="text-xs text-gray-500 mb-1">Highest Price</p>
-                <p className="text-2xl font-bold text-red-500">₹{maxModal.toLocaleString('en-IN')}</p>
-                <p className="text-xs text-gray-400">per Quintal</p>
+                <p className="text-xs text-[#525252] mb-1">Highest Price</p>
+                <p className="text-2xl font-medium text-[#171717] tabular-nums">₹{maxModal.toLocaleString('en-IN')}</p>
+                <p className="text-xs text-[#737373]">per Quintal</p>
               </div>
             </div>
           )}
@@ -165,9 +165,8 @@ export default function PriceTrendsPage() {
             </p>
           </div>
 
-          <p className="text-xs text-gray-500 text-center mt-4">
-            {prices.length.toLocaleString('en-IN')} data points over {days} days.
-            Prices are indicative wholesale rates.
+          <p className="text-xs text-[#737373] text-center mt-4 tabular-nums">
+            {prices.length.toLocaleString('en-IN')} market records over {days} days.
           </p>
         </>
       )}

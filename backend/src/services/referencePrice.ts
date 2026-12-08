@@ -4,6 +4,7 @@ import type { Db } from '../lib/dbTypes';
 export interface ReferenceResult {
   pricePerKgPaise: number;
   source: string; // 'demo-assumption' | 'reference-price' | 'buyer-entered'
+  label: string;
   isDemo: boolean;
   scope: 'district' | 'state' | 'national' | 'buyer';
   observedAt: Date | null;
@@ -37,6 +38,7 @@ export async function findReferencePrice(
   return {
     pricePerKgPaise: pick.pricePerKgPaise,
     source: pick.source,
+    label: 'Local retail market rate',
     isDemo: pick.isDemo,
     scope: pick.district ? 'district' : pick.state ? 'state' : 'national',
     observedAt: pick.observedAt,
@@ -45,5 +47,5 @@ export async function findReferencePrice(
 
 /** Buyer-entered override (rupees per kg) -> reference result. */
 export function buyerReference(rupeesPerKg: number): ReferenceResult {
-  return { pricePerKgPaise: Math.round(rupeesPerKg * 100), source: 'buyer-entered', isDemo: false, scope: 'buyer', observedAt: null };
+  return { pricePerKgPaise: Math.round(rupeesPerKg * 100), source: 'buyer-entered', label: 'Your local shop price', isDemo: false, scope: 'buyer', observedAt: null };
 }

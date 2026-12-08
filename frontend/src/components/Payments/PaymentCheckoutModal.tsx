@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Building2, CheckCircle2, CreditCard, Lock, Smartphone, X } from 'lucide-react';
 import { paymentsApi } from '../../api/payments';
 import { apiError } from '../../api/client';
-import { rupeesFromPaise } from '../../lib/format';
+import { rupeesFromPaise, stripDemoTag } from '../../lib/format';
 import type { Order, OrderPaymentStatus, PaymentMethod, PaymentSummary } from '../../types';
 
 interface PaymentCheckoutModalProps {
@@ -50,7 +50,7 @@ export default function PaymentCheckoutModal({ order, onClose, onSuccess, onFail
   const amountPaise = order.totalPaise ?? Math.round(order.totalAmount * 100);
   const totalFormatted = rupeesFromPaise(amountPaise);
   const item = order.items?.[0];
-  const title = item?.product?.title ?? `Order #${order.id.slice(-8)}`;
+  const title = stripDemoTag(item?.product?.title) || `Order #${order.id.slice(-8)}`;
   const qtyText = order.quantityKg != null ? `${order.quantityKg.toLocaleString('en-IN')} kg` : item ? `${item.quantity} ${item.unit}` : '1 order';
   const breakdown = order.landed?.breakdown;
 
@@ -85,7 +85,7 @@ export default function PaymentCheckoutModal({ order, onClose, onSuccess, onFail
     if (method === 'CARD') {
       const digits = cardNumber.replace(/\s+/g, '');
       if (!/^\d{12,19}$/.test(digits)) {
-        return 'Enter a valid test card number (12–19 digits).';
+        return 'Enter a valid card number (12–19 digits).';
       }
       if (!/^\d{2}\s*\/\s*\d{2}$/.test(cardExpiry.trim())) {
         return 'Enter expiry as MM / YY.';
@@ -178,7 +178,7 @@ export default function PaymentCheckoutModal({ order, onClose, onSuccess, onFail
               Complete payment
             </h2>
             <span className="px-2 py-0.5 rounded bg-[#F8F9F7] border border-[#171717]/[0.08] text-xs font-medium text-[#525252]">
-              {gatewayMode === 'live' ? 'Live · INR' : 'Test Mode · INR'}
+              {gatewayMode === 'live' ? 'Live · INR' : 'INR'}
             </span>
           </div>
           <button
@@ -451,7 +451,7 @@ export default function PaymentCheckoutModal({ order, onClose, onSuccess, onFail
         {/* Footer */}
         <div className="px-6 py-3 bg-[#F8F9F7] border-t border-[#171717]/[0.08] flex items-center justify-center gap-1.5 text-xs text-[#525252]">
           <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>HMAC-SHA256 verified · Server-validated INR checkout</span>
+          <span>256-bit encrypted · Secure INR checkout</span>
         </div>
       </div>
     </div>

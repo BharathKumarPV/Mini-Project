@@ -206,9 +206,10 @@ router.post('/quote', authenticate, async (req: AuthRequest, res: Response): Pro
       });
       const better = offers.offers.find((o) => o.productId !== product.id && o.landed.breakdown.totalPaise < cur);
       if (better) {
+        const cleanFarmerName = better.farmer.name.replace(/\s*\[DEMO\]/gi, '').trim();
         alternatives.push({
-          type: 'NEARER_FARMER', label: `${better.farmer.name} is cheaper all-in`,
-          productId: better.productId, farmerName: better.farmer.name, distanceKm: better.distanceKm,
+          type: 'NEARER_FARMER', label: `${cleanFarmerName} offers a lower delivered total`,
+          productId: better.productId, farmerName: cleanFarmerName, distanceKm: better.distanceKm,
           ...summarise(better.landed), savesPaise: cur - better.landed.breakdown.totalPaise,
         });
       }

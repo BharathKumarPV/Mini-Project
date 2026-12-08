@@ -12,3 +12,12 @@ export function pct(v: number | null | undefined): string {
 export function shortDate(d: string | Date): string {
   return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+export function stripDemoTag(value: string | null | undefined): string {
+  return (value ?? '').replace(/\s*\[DEMO\]/gi, '').trim();
+}
+
+export function formatCategory(category: string | null | undefined): string {
+  if (!category) return '';
+  return category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
+}

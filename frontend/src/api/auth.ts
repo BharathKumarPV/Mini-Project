@@ -59,7 +59,7 @@ export const authApi = {
 
   /** Set district/state (and optional coordinates). Used for distance, batching and local reference prices. */
   updateLocation: (data: { state: string; district: string; village?: string; latitude?: number; longitude?: number }) =>
-    apiClient.patch('/auth/location', data),
+    apiClient.patch<{ profile: unknown; token?: string }>('/auth/location', data),
 
   me: () => apiClient.get<{ user: User }>('/auth/me'),
 };

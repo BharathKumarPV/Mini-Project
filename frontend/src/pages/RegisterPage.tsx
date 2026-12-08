@@ -94,7 +94,7 @@ export default function RegisterPage() {
                   role === r ? 'bg-green-700 text-white' : 'text-gray-600'
                 }`}
               >
-                {r === 'FARMER' ? '🌾 Farmer' : '🛒 Buyer'}
+                {r === 'FARMER' ? 'Farmer' : 'Buyer'}
               </button>
             ))}
           </div>

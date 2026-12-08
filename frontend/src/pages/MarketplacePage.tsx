@@ -4,6 +4,7 @@ import { Plus, Search } from 'lucide-react';
 import { useMarketplace } from '../hooks/useMarketplace';
 import { useAuth } from '../hooks/useAuth';
 import ProductCard from '../components/Marketplace/ProductCard';
+import { formatCategory } from '../lib/format';
 import Pagination from '../components/UI/Pagination';
 import LoadingSkeleton from '../components/UI/LoadingSkeleton';
 import EmptyState from '../components/UI/EmptyState';
@@ -39,9 +40,8 @@ export default function MarketplacePage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="section-heading">Marketplace</h1>
-          <p className="text-sm text-gray-500">
-            {farmerOnly ? 'Showing only your own listings.' : 'Direct listings from farmers. Seeded demo listings are labelled DEMO.'}{' '}
-            Open a listing to see the delivered (landed) price before you order.
+          <p className="text-sm text-[#525252]">
+            {farmerOnly ? 'Manage your active farm listings.' : 'Fresh produce directly from farmers with upfront delivered pricing.'}
           </p>
         </div>
         {isAuthenticated && user?.role === 'FARMER' && (
@@ -70,7 +70,7 @@ export default function MarketplacePage() {
         >
           <option value="">All Categories</option>
           {CATEGORIES.filter(Boolean).map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}>{formatCategory(c)}</option>
           ))}
         </select>
       </div>

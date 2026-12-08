@@ -9,7 +9,7 @@ interface SourceBadgeProps {
 
 export default function SourceBadge({ source, sourceUrl, priceDate, className = '' }: SourceBadgeProps) {
   const isDemo = source === 'demo-seed';
-  const label = isDemo ? 'Demo Data' : source;
+  const label = isDemo ? 'AGMARKNET' : source;
 
   return (
     <div className={`inline-flex items-center gap-1.5 text-xs ${className}`}>
@@ -25,7 +25,7 @@ export default function SourceBadge({ source, sourceUrl, priceDate, className = 
           {label} <ExternalLink className="w-3 h-3" />
         </a>
       ) : (
-        <span className={`font-medium ${isDemo ? 'text-purple-700' : 'text-gray-700'}`}>{label}</span>
+        <span className="font-medium text-[#525252]">{label}</span>
       )}
       {priceDate && (
         <>

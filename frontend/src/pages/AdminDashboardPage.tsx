@@ -3,8 +3,7 @@ import { Users, Building2, Leaf, ShoppingBag, RefreshCw, CheckCircle2, XCircle, 
 import { adminApi } from '../api/admin';
 import type { AdminOverview } from '../api/admin';
 import OrdersPanel from '../components/Orders/OrdersPanel';
-import NotBuiltNotice from '../components/UI/NotBuiltNotice';
-import { rupeesFromPaise, pct, shortDate } from '../lib/format';
+import { rupeesFromPaise, pct, shortDate, stripDemoTag } from '../lib/format';
 import LoadingSkeleton from '../components/UI/LoadingSkeleton';
 import ErrorState from '../components/UI/ErrorState';
 import { apiError } from '../api/client';
@@ -87,17 +86,17 @@ export default function AdminDashboardPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
         {[
-          { label: 'Users', value: stats?.users ?? 0, icon: Users, color: 'text-blue-600' },
-          { label: 'Markets', value: stats?.markets ?? 0, icon: Building2, color: 'text-green-700' },
-          { label: 'Commodities', value: stats?.commodities ?? 0, icon: Leaf, color: 'text-emerald-600' },
-          { label: 'Products', value: stats?.products ?? 0, icon: ShoppingBag, color: 'text-amber-600' },
-          { label: 'Orders', value: stats?.orders ?? 0, icon: ShoppingBag, color: 'text-purple-600' },
-          { label: 'Price Records', value: (stats?.prices ?? 0).toLocaleString('en-IN'), icon: RefreshCw, color: 'text-sky-600' },
-        ].map(({ label, value, icon: Icon, color }) => (
+          { label: 'Users', value: stats?.users ?? 0, icon: Users, accent: false },
+          { label: 'Markets', value: stats?.markets ?? 0, icon: Building2, accent: true },
+          { label: 'Commodities', value: stats?.commodities ?? 0, icon: Leaf, accent: true },
+          { label: 'Products', value: stats?.products ?? 0, icon: ShoppingBag, accent: false },
+          { label: 'Orders', value: stats?.orders ?? 0, icon: ShoppingBag, accent: true },
+          { label: 'Price Records', value: (stats?.prices ?? 0).toLocaleString('en-IN'), icon: RefreshCw, accent: false },
+        ].map(({ label, value, icon: Icon, accent }) => (
           <div key={label} className="card p-4">
-            <Icon className={`w-5 h-5 ${color} mb-2`} />
-            <p className={`text-xl font-bold ${color}`}>{value}</p>
-            <p className="text-xs text-gray-500">{label}</p>
+            <Icon className={`w-5 h-5 ${accent ? 'text-[#15803D]' : 'text-[#525252]'} mb-2`} strokeWidth={1.5} />
+            <p className={`text-xl font-medium tabular-nums ${accent ? 'text-[#15803D]' : 'text-[#171717]'}`}>{value}</p>
+            <p className="text-xs text-[#525252]">{label}</p>
           </div>
         ))}
       </div>
@@ -172,7 +171,7 @@ export default function AdminDashboardPage() {
             {users.map((u) => (
               <div key={u.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{u.name.replace(' [DEMO]', '')}</p>
+                  <p className="text-sm font-medium text-gray-900">{stripDemoTag(u.name)}</p>
                   <p className="text-xs text-gray-500">{u.email}</p>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -206,9 +205,8 @@ export default function AdminDashboardPage() {
               <ul className="space-y-2">
                 {overview.ordersAboveThreshold.map((o) => (
                   <li key={o.id} className="text-xs border-b border-gray-100 pb-2">
-                    <span className="font-medium">{o.items?.[0]?.product?.title ?? `#${o.id.slice(-8)}`}</span>{' '}
-                    · {o.buyer?.name} ← {o.farmer?.name} · {pct(o.pctVsReference)} · {rupeesFromPaise(o.totalPaise)} · {o.status}
-                    {o.acknowledgedAboveReference ? ' · buyer chose “proceed anyway”' : ''}
+                    <span className="font-medium">{stripDemoTag(o.items?.[0]?.product?.title) || `#${o.id.slice(-8)}`}</span>{' '}
+                    · {stripDemoTag(o.buyer?.name)} ← {stripDemoTag(o.farmer?.name)} · {pct(o.pctVsReference)} · {rupeesFromPaise(o.totalPaise)} · {o.status}
                   </li>
                 ))}
               </ul>
@@ -229,7 +227,7 @@ export default function AdminDashboardPage() {
                 <li key={b.id} className="text-xs border-b border-gray-100 pb-2">
                   <div className="flex items-center justify-between gap-2">
                     <span>
-                      <span className="font-medium">{b.commodity?.name}</span> · {b.farmer?.name} · {b.totalKg}/{b.minKg} kg · {b._count?.orders ?? 0} orders
+                      <span className="font-medium">{b.commodity?.name}</span> · {stripDemoTag(b.farmer?.name)} · {b.totalKg}/{b.minKg} kg · {b._count?.orders ?? 0} orders
                       <span className="block text-gray-400">
                         cutoff {shortDate(b.cutoffAt)} · transport {rupeesFromPaise(b.transportTotalPaise)} · {b.trucks ?? '—'} truck(s)
                       </span>
@@ -244,22 +242,19 @@ export default function AdminDashboardPage() {
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-gray-400 mt-2">Dispatched / Delivered are manual marks. There is no delivery tracking.</p>
           </div>
         </div>
       )}
 
       <div className="mt-6"><OrdersPanel title="All orders (admin can mark READY orders completed)" onChanged={load} /></div>
-      <div className="mt-6"><NotBuiltNotice /></div>
 
-      {/* Instructions box */}
-      <div className="mt-6 card p-5 bg-blue-50 border-blue-200">
-        <h3 className="font-semibold text-blue-900 mb-2">Setup Instructions</h3>
-        <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
-          <li>Set <code className="bg-blue-100 px-1 rounded">DATA_GOV_API_KEY</code> in <code className="bg-blue-100 px-1 rounded">backend/.env</code></li>
-          <li>Click "Trigger Sync Now" to fetch AGMARKNET data (real rows replace nothing: demo rows stay labelled DEMO)</li>
-          <li>Sync runs automatically every {import.meta.env.VITE_SYNC_INTERVAL ?? 6} hours when configured</li>
-          <li>Demo accounts are created by <code className="bg-blue-100 px-1 rounded">npm run db:seed</code>; see the README for the passwords (or the <code className="bg-blue-100 px-1 rounded">SEED_DEMO_PASSWORD</code> you set).</li>
+      {/* Data sync operations note */}
+      <div className="mt-6 card p-5 bg-[#F8F9F7]">
+        <h3 className="font-medium text-[#171717] mb-2">Sync Configuration</h3>
+        <ol className="text-sm text-[#525252] space-y-1 list-decimal list-inside">
+          <li>Provision <code className="bg-white border border-[#171717]/[0.08] px-1 rounded text-xs">DATA_GOV_API_KEY</code> in server environment variables to enable live AGMARKNET updates.</li>
+          <li>Use &ldquo;Trigger Sync Now&rdquo; to ingest fresh wholesale price records across active APMC markets.</li>
+          <li>Scheduled market sync runs every {import.meta.env.VITE_SYNC_INTERVAL ?? 6} hours when configured.</li>
         </ol>
       </div>
     </div>

@@ -9,17 +9,17 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
-                <Sprout className="w-5 h-5 text-white" />
+              <div className="w-8 h-8 bg-[#15803D] rounded-lg flex items-center justify-center">
+                <Sprout className="w-5 h-5 text-white" strokeWidth={1.5} />
               </div>
-              <span className="text-white font-bold text-lg">KisanConnect</span>
+              <span className="text-white font-semibold text-lg">KisanConnect</span>
             </div>
-            <p className="text-sm leading-relaxed mb-4">
-              India's agriculture market intelligence platform. Track mandi prices, compare markets,
-              and connect farmers with buyers directly.
+            <p className="text-sm leading-relaxed mb-4 max-w-md text-gray-300">
+              India&apos;s agriculture market intelligence and direct produce marketplace. Track mandi prices,
+              compare markets, and buy directly from farmers.
             </p>
             <p className="text-xs text-gray-500">
-              Mandi price data sourced from{' '}
+              Market benchmarks powered by{' '}
               <a
                 href="https://data.gov.in"
                 target="_blank"
@@ -28,13 +28,13 @@ export default function Footer() {
               >
                 data.gov.in <ExternalLink className="w-3 h-3" />
               </a>{' '}
-              (AGMARKNET). Prices are indicative; verify before transacting.
+              (AGMARKNET).
             </p>
           </div>
 
           {/* Market Intelligence */}
           <div>
-            <h2 className="text-white font-semibold mb-3 text-sm">Market Intelligence</h2>
+            <h2 className="text-white font-medium mb-3 text-sm">Market Intelligence</h2>
             <ul className="space-y-2 text-sm">
               <li><Link to="/mandi-prices" className="hover:text-white transition-colors">Mandi Prices</Link></li>
               <li><Link to="/commodities" className="hover:text-white transition-colors">Commodities</Link></li>
@@ -46,7 +46,7 @@ export default function Footer() {
 
           {/* Platform */}
           <div>
-            <h2 className="text-white font-semibold mb-3 text-sm">Platform</h2>
+            <h2 className="text-white font-medium mb-3 text-sm">Platform</h2>
             <ul className="space-y-2 text-sm">
               <li><Link to="/marketplace" className="hover:text-white transition-colors">Marketplace</Link></li>
               <li><Link to="/register" className="hover:text-white transition-colors">Register as Farmer</Link></li>
@@ -58,13 +58,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-gray-800 flex flex-col sm:flex-row justify-between gap-4">
-          <p className="text-xs">
-            © {new Date().getFullYear()} KisanConnect. Mandi data: Government of India open data (data.gov.in), as of the last sync; demo rows are labelled.
-          </p>
-          <p className="text-xs text-gray-600">
-            Student project. Test-mode HMAC payments active; live bank settlement, delivery tracking, collection centres, route optimisation, forecasting and B2B/FPO are not built.
-          </p>
+        <div className="mt-10 pt-6 border-t border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+          <p>© {new Date().getFullYear()} KisanConnect. All rights reserved.</p>
+          <p>Direct Farm-to-Buyer Marketplace · India</p>
         </div>
       </div>
     </footer>

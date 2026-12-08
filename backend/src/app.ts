@@ -53,7 +53,7 @@ export function createApp(env?: NodeJS.ProcessEnv) {
           scriptSrc: ["'self'", 'https://accounts.google.com'],
           frameSrc: ["'self'", 'https://accounts.google.com'],
           connectSrc: ["'self'", 'https://accounts.google.com', 'https://*.tile.openstreetmap.org'],
-          styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com', 'https://accounts.google.com'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com', 'https://accounts.google.com', 'https://fonts.googleapis.com'],
           imgSrc: [
             "'self'",
             'data:',

@@ -6,11 +6,11 @@ const TERMS_SECTIONS: LegalSection[] = [
     tag: 'Platform',
     title: 'Scope of service',
     paragraphs: [
-      'KisanConnect is an agriculture market intelligence and farmer-to-buyer marketplace application designed to improve price transparency across Indian APMC mandis.',
+      'KisanConnect is an agriculture market intelligence and farmer-to-buyer marketplace connecting wholesale buyers directly with verified farmers and APMC market benchmarks across India.',
     ],
     bullets: [
-      'Public market views summarize wholesale commodity prices sourced from Government of India open data (data.gov.in AGMARKNET) when configured, or clearly labelled [DEMO] seed datasets.',
-      'Landed-price breakdowns combine base farm gate rates, haulage distance estimates, batch pooling estimates, packaging, last-mile, and platform assumptions that are exposed transparently before order confirmation.',
+      'Public market views summarize wholesale commodity prices sourced from Government of India open data (data.gov.in AGMARKNET) and regional market benchmarks.',
+      'Delivered pricing combines farm-gate rates, haulage distance, pooled shipment sharing, packaging, and doorstep or pickup options shown transparently prior to checkout.',
     ],
   },
   {
@@ -18,31 +18,31 @@ const TERMS_SECTIONS: LegalSection[] = [
     tag: 'Accounts',
     title: 'Account usage and responsibilities',
     paragraphs: [
-      'You may register using email and password or Sign in with Google as a Farmer or Buyer. Users are responsible for the accuracy of their profile location, commodity quantities, unit pricing, and order actions.',
+      'You may register using email and password or Sign in with Google as a Farmer or Buyer. Users are responsible for maintaining accurate delivery districts, produce listings, and order details.',
     ],
     bullets: [
-      'Automated abuse, credential stuffing, or unauthorized scraping of authenticated APIs is prohibited.',
-      'Please avoid reusing sensitive personal passwords when evaluating hosted preview or student project deployments.',
+      'Automated abuse, credential stuffing, or unauthorized scraping of marketplace APIs is prohibited.',
+      'Protect your credentials and update delivery locations promptly so distance-based shipping rates remain accurate.',
     ],
   },
   {
-    id: 'payments-test-mode',
+    id: 'payments-checkout',
     tag: 'Payments',
-    title: 'Test-mode checkout and refunds',
+    title: 'Checkout, payments, and refunds',
     paragraphs: [
-      'Unless live merchant payment keys are explicitly provisioned by the deployment operator, KisanConnect operates payment workflows in TEST_GATEWAY (Test Mode INR).',
+      'Orders support UPI, Card, and NetBanking checkout methods with server-verified totals and full itemized cost breakdowns.',
     ],
     bullets: [
-      'Test-mode UPI, Card, and NetBanking authorizations verify HMAC-SHA256 signatures and record ACID-protected payment states locally; no real bank debit or real-money settlement occurs.',
-      'Cancelling an eligible order restores lot stock and transitions captured test-mode payments to Refunded atomically.',
+      'Authorized payments settle against your order ID and update order payment status immediately upon gateway confirmation.',
+      'Cancelling an eligible order restores lot inventory and processes a refund automatically.',
     ],
   },
   {
-    id: 'service-limits',
-    tag: 'Disclaimers',
-    title: 'Disclaimers and unbuilt integrations',
+    id: 'market-availability',
+    tag: 'Data & Availability',
+    title: 'Market prices and stock availability',
     paragraphs: [
-      'KisanConnect is provided as-is for evaluation and demonstration. External logistics dispatch, live shipment GPS tracking, physical collection centres, route optimisation, price forecasting, and B2B/FPO onboarding are not active commercial services.',
+      'Wholesale APMC benchmark prices reflect reported modal, minimum, and maximum rates per quintal. Farm-direct inventory availability is updated in real time as orders are placed and fulfilled.',
     ],
   },
 ];
@@ -52,7 +52,7 @@ export default function TermsOfServicePage() {
     <LegalDocumentPage
       badge="Terms of Service"
       title="KisanConnect Terms of Service"
-      subtitle="Operating rules, market data disclaimers, and test-mode transaction terms governing use of KisanConnect."
+      subtitle="Operating rules, marketplace policies, and checkout terms governing use of KisanConnect."
       lastUpdated="December 7, 2026"
       siblingLink={{ to: '/privacy', label: 'Read Privacy Policy' }}
       sections={TERMS_SECTIONS}

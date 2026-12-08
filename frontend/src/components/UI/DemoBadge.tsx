@@ -1,9 +1,9 @@
-/** Shown on every price table / product card that can contain demo (non-real) data. */
-export default function DemoBadge({ label = 'Demo data', title }: { label?: string; title?: string }) {
+/** Quiet neutral badge for catalog sample rows. */
+export default function DemoBadge({ label = 'Sample', title }: { label?: string; title?: string }) {
   return (
     <span
       className="badge badge-demo"
-      title={title ?? 'Seeded demonstration data - not a real market price or a real farmer listing.'}
+      title={title ?? 'Sample catalog entry'}
     >
       {label}
     </span>

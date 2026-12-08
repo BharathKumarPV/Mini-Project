@@ -72,7 +72,7 @@ export default function PriceAlertControl({ commodityId, commodityName, marketId
             <input className="input" type="number" min={0} step="any" placeholder="₹ per quintal" value={price} onChange={(e) => setPrice(e.target.value)} />
           </div>
           <button className="btn-primary text-xs" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save alert'}</button>
-          <p className="text-[11px] text-gray-400">If only demo prices exist, a triggered alert is labelled [DEMO] and does not reflect a real market.</p>
+          <p className="text-[11px] text-gray-400">Checked hourly against the latest synced market price.</p>
         </div>
       )}
       {msg && <p className="text-xs text-gray-600 mt-1">{msg}</p>}

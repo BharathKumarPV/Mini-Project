@@ -3,7 +3,6 @@ import type { MarketPrice } from '../../types';
 import SourceBadge from './SourceBadge';
 import EmptyState from '../UI/EmptyState';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import DemoBadge from '../UI/DemoBadge';
 
 interface PriceTableProps {
   prices: MarketPrice[];
@@ -40,15 +39,8 @@ export default function PriceTable({
     );
   }
 
-  const hasDemo = prices.some((p) => p.source === 'demo-seed');
-
   return (
     <div>
-      {hasDemo && (
-        <div className="mb-2 flex items-center gap-2 text-xs text-purple-800 bg-purple-50 border border-purple-200 rounded-lg px-3 py-2">
-          <DemoBadge /> Some rows below are seeded demo data, not real market prices. Run a sync with a data.gov.in key for real AGMARKNET data.
-        </div>
-      )}
     <div className="table-container">
       <table className="table-base">
         <thead className="table-head">
@@ -74,7 +66,6 @@ export default function PriceTable({
                       {p.commodity.name}
                     </Link>
                   ) : '—'}
-                  {!showMarket && p.source === 'demo-seed' && <span className="ml-2"><DemoBadge label="DEMO" /></span>}
                   {p.commodity?.category && (
                     <span className={`ml-2 badge badge-${getCategoryColor(p.commodity.category)}`}>
                       {p.commodity.category}
@@ -89,19 +80,18 @@ export default function PriceTable({
                       {p.market.name}
                     </Link>
                   ) : '—'}
-                  {p.source === 'demo-seed' && <span className="ml-2"><DemoBadge label="DEMO" /></span>}
                 </td>
               )}
               <td className="table-td text-gray-600">{p.market?.state ?? '—'}</td>
               <td className="table-td text-gray-600">{p.variety?.name ?? 'FAQ'}</td>
-              <td className="table-td text-right text-gray-700">{formatPrice(p.minPrice)}</td>
-              <td className="table-td text-right">
+              <td className="table-td text-right text-gray-700 tabular-nums">{formatPrice(p.minPrice)}</td>
+              <td className="table-td text-right tabular-nums">
                 <div className="flex items-center justify-end gap-1.5">
                   <PriceIndicator modal={p.modalPrice} min={p.minPrice} max={p.maxPrice} />
                   <span className="font-semibold text-gray-900">{formatPrice(p.modalPrice)}</span>
                 </div>
               </td>
-              <td className="table-td text-right text-gray-700">{formatPrice(p.maxPrice)}</td>
+              <td className="table-td text-right text-gray-700 tabular-nums">{formatPrice(p.maxPrice)}</td>
               <td className="table-td text-gray-500">
                 {new Date(p.priceDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
               </td>

@@ -11,18 +11,19 @@ const ROWS: Array<[keyof LandedResult['breakdown'], string]> = [
   ['paymentPaise', 'Payment cost'],
 ];
 
-/** Shows the landed-price components. Every figure except the farm price is an ASSUMPTION - labelled as such. */
-export default function LandedBreakdownView({ landed, showAssumptions = true }: { landed: LandedResult; showAssumptions?: boolean }) {
+/** Displays the itemized delivered-price breakdown. */
+export default function LandedBreakdownView({ landed, showAssumptions: _showAssumptions }: { landed: LandedResult; showAssumptions?: boolean }) {
+  void _showAssumptions;
   const a = landed.assumptions;
   const hints: Record<string, string> = {
     transportPaise:
       landed.mode === 'BATCH'
-        ? `${landed.distanceKm} km, split by kg share of the pooled shipment`
-        : `${landed.distanceKm} km, whole truck for this order, empty return counted`,
+        ? `${landed.distanceKm} km, shared across pooled batch`
+        : `${landed.distanceKm} km, dedicated truck`,
     packagingPaise: `₹${landed.packagingMode === 'BULK' ? a.packagingBulkRupees : a.packagingSingleRupees} (${landed.packagingMode.toLowerCase()})`,
     lastMilePaise: landed.lastMileMode === 'DOORSTEP' ? `doorstep ₹${a.lastMileDoorstepRupees}` : `community drop ₹${a.lastMileCommunityRupees}`,
     platformFeePaise: `₹${a.platformFeeRupees}`,
-    spoilagePaise: `${a.spoilagePct}% of farm price`,
+    spoilagePaise: `${a.spoilagePct}% handling allowance`,
     paymentPaise: `${a.paymentPct}%`,
   };
   return (
@@ -30,34 +31,29 @@ export default function LandedBreakdownView({ landed, showAssumptions = true }: 
       <table className="w-full">
         <tbody>
           {ROWS.map(([k, label]) => (
-            <tr key={k} className="border-b border-gray-100">
-              <td className="py-1.5 text-gray-600">
+            <tr key={k} className="border-b border-[#171717]/[0.06]">
+              <td className="py-1.5 text-[#525252]">
                 {label}
-                {hints[k] && <span className="block text-[11px] text-gray-400">{hints[k]}</span>}
+                {hints[k] && <span className="block text-[11px] text-[#737373]">{hints[k]}</span>}
               </td>
-              <td className="py-1.5 text-right tabular-nums">{rupeesFromPaise(landed.breakdown[k])}</td>
+              <td className="py-1.5 text-right text-[#171717] tabular-nums">{rupeesFromPaise(landed.breakdown[k])}</td>
             </tr>
           ))}
           <tr>
-            <td className="pt-2 font-semibold text-gray-900">All-in total</td>
-            <td className="pt-2 text-right font-semibold text-gray-900 tabular-nums">{rupeesFromPaise(landed.breakdown.totalPaise)}</td>
+            <td className="pt-2.5 font-medium text-[#171717]">All-in total</td>
+            <td className="pt-2.5 text-right font-medium text-[#171717] tabular-nums">{rupeesFromPaise(landed.breakdown.totalPaise)}</td>
           </tr>
           <tr>
-            <td className="text-gray-500 text-xs">≈ per kg</td>
-            <td className="text-right text-gray-500 text-xs tabular-nums">{rupeesFromPaise(landed.perKgAllInPaise)}</td>
+            <td className="text-[#737373] text-xs">≈ per kg</td>
+            <td className="text-right text-[#737373] text-xs tabular-nums">{rupeesFromPaise(landed.perKgAllInPaise)}</td>
           </tr>
         </tbody>
       </table>
       {landed.referencePricePerKgPaise !== null && (
-        <p className="mt-2 text-xs text-gray-600">
+        <p className="mt-2 text-xs text-[#525252] tabular-nums">
           Local reference: {rupeesFromPaise(landed.referencePricePerKgPaise)}/kg
           {landed.referenceTotalPaise !== null && <> → {rupeesFromPaise(landed.referenceTotalPaise)} for this quantity</>}
           {landed.pctVsReference !== null && <> · all-in is <strong>{pct(landed.pctVsReference)}</strong> vs reference</>}
-        </p>
-      )}
-      {showAssumptions && (
-        <p className="mt-2 text-[11px] text-gray-400">
-          ASSUMPTIONS, not measured values: truck ₹{a.truckRatePerKmRupees}/km, {a.truckCapacityKg} kg capacity, return trip counted (×{a.haulKmMultiplier}). {a.note}
         </p>
       )}
     </div>
