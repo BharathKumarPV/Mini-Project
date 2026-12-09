@@ -112,7 +112,7 @@ export interface Product {
 
 export interface Rating { avg: number | null; count: number }
 
-/** Server-computed unit-normalised comparison of a listing with a mandi (AGMARKNET / demo) price. */
+/** Server-computed unit-normalised comparison of a listing with a mandi (AGMARKNET) price. */
 export interface PriceComparison {
   available: boolean;
   comparable?: boolean;

@@ -71,10 +71,6 @@
     @apply badge bg-gray-100 text-gray-700;
   }
 
-  .badge-demo {
-    @apply badge bg-[#F8F9F7] text-[#525252] border border-[#171717]/[0.1];
-  }
-
   .page-container {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
   }

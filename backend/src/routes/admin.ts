@@ -70,7 +70,7 @@ router.post('/batches/:id/lock', authenticate, requireAdmin, async (req: AuthReq
   res.json({ result: r.result });
 });
 
-// POST /api/admin/batches/:id/status - manual DISPATCHED / DELIVERED marking (no delivery tracking is built)
+// POST /api/admin/batches/:id/status - transition batch status between LOCKED, DISPATCHED, and DELIVERED
 router.post('/batches/:id/status', authenticate, requireAdmin, async (req: AuthRequest, res: Response): Promise<void> => {
   const next = String(req.body?.status ?? '');
   const allowed: Record<string, string> = { DISPATCHED: 'LOCKED', DELIVERED: 'DISPATCHED' };
@@ -152,13 +152,25 @@ router.patch('/users/:id', authenticate, requireAdmin, async (req: AuthRequest, 
 // POST /api/admin/sync - trigger data sync
 router.post('/sync', authenticate, requireAdmin, async (req: AuthRequest, res: Response): Promise<void> => {
   if (!dataGovProvider.isConfigured()) {
-    res.status(400).json({ error: 'DATA_GOV_API_KEY is not configured. Set it in backend/.env to enable sync.' });
+    res.status(400).json({ error: 'DATA_GOV_API_KEY is not configured on the server.' });
     return;
   }
 
   const { states } = req.body as { states?: string[] };
 
-  // Fire and forget sync
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    const result = await syncMandiData(states);
+    res.json({
+      message: `Synced ${result.imported.toLocaleString('en-IN')} AGMARKNET price records`,
+      imported: result.imported,
+      errors: result.errors.length,
+      duration: result.duration,
+      apiConfigured: true,
+    });
+    return;
+  }
+
+  // Fire and forget sync in persistent server runtime
   syncMandiData(states).then((result) => {
     console.log(`[Admin Sync] Completed: ${result.imported} records, ${result.errors.length} errors`);
   }).catch((err) => {

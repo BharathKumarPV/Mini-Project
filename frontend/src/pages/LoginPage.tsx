@@ -6,7 +6,7 @@ import { apiError } from '../api/client';
 import GoogleSignInButton from '../components/Auth/GoogleSignInButton';
 import { INDIAN_STATES, getDistrictSuggestions } from '../lib/states';
 
-// Quick-login buttons exist for local demos only. Enable on a deployed demo with VITE_SHOW_DEMO_LOGINS=true.
+// Quick-login buttons exist for local development convenience only. Enable with VITE_SHOW_DEMO_LOGINS=true.
 const SHOW_DEMO_LOGINS = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_LOGINS === 'true';
 
 interface OnboardingState {
@@ -123,7 +123,7 @@ export default function LoginPage() {
       await login(demoEmail, demoPassword);
       navigate(from, { replace: true });
     } catch {
-      setError('Demo login failed');
+      setError('Sign in failed');
     } finally {
       setIsLoading(false);
     }
@@ -342,7 +342,7 @@ export default function LoginPage() {
             {SHOW_DEMO_LOGINS && (
               <div className="mt-5 pt-4 border-t border-[#171717]/[0.08]">
                 <p className="text-xs text-[#737373] text-center mb-2">
-                  Demo accounts (local development only)
+                  Quick sign-in (local development only)
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {[

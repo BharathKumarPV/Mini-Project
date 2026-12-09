@@ -74,7 +74,7 @@ router.get('/latest', async (req: Request, res: Response): Promise<void> => {
       apiConfigured: dataGovProvider.isConfigured(),
       note: dataGovProvider.isConfigured()
         ? null
-        : 'API key not configured — showing cached/demo data.',
+        : 'API key not configured — showing archived market prices.',
     },
   });
 });

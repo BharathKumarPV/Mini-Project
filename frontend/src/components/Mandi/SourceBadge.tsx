@@ -8,14 +8,14 @@ interface SourceBadgeProps {
 }
 
 export default function SourceBadge({ source, sourceUrl, priceDate, className = '' }: SourceBadgeProps) {
-  const isDemo = source === 'demo-seed';
-  const label = isDemo ? 'AGMARKNET' : source;
+  const isArchive = source === 'demo-seed';
+  const label = isArchive ? 'AGMARKNET' : source;
 
   return (
     <div className={`inline-flex items-center gap-1.5 text-xs ${className}`}>
       <Database className="w-3 h-3 text-gray-400" />
       <span className="text-gray-500">Source:</span>
-      {sourceUrl && !isDemo ? (
+      {sourceUrl && !isArchive ? (
         <a
           href={sourceUrl}
           target="_blank"

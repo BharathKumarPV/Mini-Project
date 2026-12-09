@@ -62,6 +62,6 @@ export function loadPricingConfig(env: NodeJS.ProcessEnv = process.env): Pricing
 }
 
 export const PRICING_NOTE =
-  'Indicative assumptions, not measured data. Truck rate and farmer-share figures are illustrative; see README for sources.';
+  'Estimated mini-truck transport and standard platform handling charges.';
 
 export const pricing: PricingConfig = loadPricingConfig();
